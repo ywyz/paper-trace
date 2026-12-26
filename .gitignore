@@ -1,0 +1,31 @@
+# Generated dependencies and local test outputs
+node_modules/
+playwright-report/
+test-results/
+coverage/
+.env
+.env.*
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Local camera captures, test footage and exported observations
+*.mp4
+*.webm
+*.mov
+*.avi
+*.mkv
+*.y4m
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.gif
+*.json
+!package.json
+!package-lock.json
+recordings/
+captures/
+exports/
+local-evidence/
