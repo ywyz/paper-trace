@@ -430,9 +430,16 @@
         return {...status,state:'checking'};
       const last=s?.last;
       const dt=last?now-last.time:0;
+      // A decoder may deliver no frames for a few hundred milliseconds.
+      // Bridge this only for an already confirmed, nearly identical match.
+      // Never bridge an observed miss, or join two unconfirmed sequences.
+      const resumedMatch=dt>180&&dt<=350&&match&&s.confirmed&&!s.gaps&&
+        distance(last.center,rect.center)<h*.025&&Math.abs(turn(rect.theta-last.theta))<.045&&
+        Math.abs(Math.log(factor/last.factor))<.05&&Math.abs(fraction-last.fraction)<.025&&
+        Math.abs(width-last.width)<.03&&Math.abs(height-last.height)<.03;
       // Compare motion locally. A long smooth translation or turn need not
       // stay within a fixed radius of the very first camera frame.
-      if(!s||s.reason!==reason||dt<=0||dt>180||
+      if(!s||s.reason!==reason||dt<=0||(dt>180&&!resumedMatch)||
           distance(last.center,rect.center)>h*(.026+.00062*dt)||
           Math.abs(turn(rect.theta-last.theta))>.071+.0011*dt||
           Math.abs(Math.log(factor/last.factor))>.10+.00042*dt){
@@ -445,11 +452,11 @@
       if(samples.some(p=>p.hit&&(Math.abs(fraction-p.fraction)>.075||
           Math.abs(width-p.width)>.08||Math.abs(height-p.height)>.08)))samples.length=0;
       samples.push(current);
-      this.stable={reason,samples,last:current,gaps:0};
       const elapsed=now-samples[0].time;
       const hits=samples.reduce((n,p)=>n+Number(p.hit),0);
-      if(elapsed>=670&&hits>=7&&hits>=samples.length*.8)
-        return {...status,state:match?'matched':'mismatch'};
+      const confirmed=elapsed>=670&&hits>=7&&hits>=samples.length*.8;
+      this.stable={reason,samples,last:current,gaps:0,confirmed};
+      if(confirmed)return {...status,state:match?'matched':'mismatch'};
       return {...status,state:elapsed<200?'folding':'checking'};
     }
     update(data,w,h,now,preview=false){
@@ -484,7 +491,7 @@
         return {state:prior?'uncertain':'search',ok:false,reason,corners:null};
       };
       if(!this.color)return hide('pick');
-      if(this.lastTime!==null&&(now-this.lastTime>180||now<=this.lastTime))this.stable=null;
+      if(this.lastTime!==null&&(now-this.lastTime>350||now<=this.lastTime))this.stable=null;
       this.lastTime=now;
       this.recoverPaper(data,w,h,now);
       const m=this.region=this.mask.find(data,w,h,preview);

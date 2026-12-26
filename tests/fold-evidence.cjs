@@ -140,6 +140,20 @@ for(const [paper,color] of [['pink',colors.pink],['pale',[223,220,214]]]){
     return guided+'/90 guided, worst corner '+worst.toFixed(2)+' px';
   });
 }
+// A scheduler pause after a completed check is different from a visible
+// interruption. A changed shape, jump, long pause or unconfirmed burst must
+// build its own evidence. See also the "dropped frames" trial above.
+for(const [mode,shape,i,ms] of [
+  ['unchanged','motion',0,301],['jump','motion',-20,301],
+  ['changed','third',0,301],['missing','blank',0,301],['expired','motion',0,450]
+]){
+  test('confirmed result after a pause / '+mode,()=>{
+    const step=trial('lr',colors.pink);
+    for(let j=0;j<30;j++)step('motion');
+    assert.equal(step('motion').state,'matched');
+    assert.equal(step(shape,i,ms).state==='matched',mode==='unchanged');
+  });
+}
 let passed=0;
 for(const [name,run] of tests){
   try{const detail=run();passed++;console.log('PASS',name,detail||'');}
