@@ -10,7 +10,8 @@
     edges:'色块接触画面边缘',small:'纸张太小',flat:'未找到完整的展开矩形',rotation:'方向变化过快',
     distance:'尺寸或面积变化过大',orientation:'长短边方向待确认',sparse:'色块有缺口或分割不完整',complex:'轮廓折点过多',
     blocked:'轮廓不可靠',covered:'露出区域与背景不符，请移开手',axis:'折叠轴不符',
-    third:'折后边长偏大',shape:'轮廓与目标有差异',match:'轮廓接近目标',lost:'定位已中断'};
+    third:'折后边长偏大',offset:'纸边可能未对齐',skew:'两端突出，折痕可能倾斜',
+    shape:'轮廓与目标有差异',match:'轮廓接近目标',lost:'定位已中断'};
   const round=v=>Math.round(v*100)/100;
   const point=p=>p.map(round);
   const label=({state,reason})=>[names[state]||state,reasons[reason]].filter(Boolean).join(' · ');
@@ -29,7 +30,7 @@
     return true;
   }
   function geometry(tr,result){
-    const {rect,region,base}=tr;
+    const {rect,region,base,stable}=tr;
     const corners=result.corners?.map(point)??null;
     const crease=corners?FoldVision.template(tr.kind,base.w,base.h).crease
       .map(uv=>point(PaperVision.project(result.corners,...uv))):null;
@@ -38,6 +39,9 @@
       aspect:rect?round(rect.w/rect.h):null,
       initialPx:base?Math.round(base.w*base.h):null,visiblePx:region?.area??0,
       reacquisitions:tr.reacquisitions,
+      axisConflict:tr.axisConflict,
+      evidence:stable?{reason:stable.reason,hits:stable.samples.filter(p=>p.hit).length,
+        frames:stable.samples.length,spanMs:Math.round(stable.last.time-stable.samples[0].time)}:null,
       projectedPx:result.projectedPx??null,
       occlusionPercent:result.occlusionEstimate==null?null:round(100*result.occlusionEstimate),
       outline:region?.poly.map(point)??null,
@@ -85,6 +89,7 @@
       '角度 '+(g.angleDeg??'—')+'° · 宽高比 '+(g.aspect??'—'),
       '初始矩形 '+(g.initialPx??'—')+' · 可见色块 '+g.visiblePx+' px²',
       '预计整纸 '+(g.projectedPx??'—')+' px² · 疑似遮挡 '+(g.occlusionPercent??'—')+'%',
+      g.evidence?'本轮核对 '+g.evidence.hits+'/'+g.evidence.frames+' 帧 · '+g.evidence.spanMs+' ms':'等待可核对的轮廓',
       '视频 '+(measured.videoFps??'—')+' · 识别 '+(measured.updatesPerSecond??'—')+' 帧/秒',
       '本帧 '+(measured.lastMs??'—')+' · P95 '+(measured.p95AlgorithmMs??'—')+' ms · 定位中断 '+stats.breaks+' 次'
     ].join('\n');

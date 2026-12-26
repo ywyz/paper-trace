@@ -297,7 +297,7 @@ dialog p{color:#425455}
     <ol>
       <li><strong>让镜头正对纸面</strong><p>可手持纸边朝向镜头，让四角都入镜。背景尽量简单，避开强反光。</p></li>
       <li><strong>展开纸张，点击纸面</strong><p>选好折法，整张纸横放或竖放。点击画面里的纸张取色，换纸时重新点选。</p></li>
-      <li><strong>沿虚线折，移开双手</strong><p>把纸放回原来的高度，保持一秒。只比对看得到的外形，展开后可再试。</p></li>
+      <li><strong>沿虚线折，露出纸面</strong><p>捏住纸边，让镜头看清折好的样子。可以轻轻移动，展开后可再试。</p></li>
     </ol>
   </section>
   <section class="guide panel" id="cutGuide" hidden>
@@ -319,7 +319,7 @@ dialog p{color:#425455}
     <h3>折线和目标</h3>
     <p>从圆点向星星折，虚线是折痕。斜折时从左上角出发，把短边贴向长边。长方形会留出一截，不必剪掉。沿斜线折后看的是梯形外轮廓。</p>
     <h3>结果怎么看</h3>
-    <p>手挡住纸面或翻折中途，程序会暂时隐藏引导。移开手、放平一秒，再看结果。“外形相符”只代表可见轮廓和尺寸接近目标。单个镜头无法证明折痕压实、夹层对齐或哪一面朝上。</p>
+    <p>浅色折线表示根据可见纸边估算的位置。遮挡太多时会隐藏引导。折好后可以捏住纸边，朝镜头展示约一秒。“外形相符”只代表可见轮廓和尺寸接近目标。单个镜头无法证明折痕压实、夹层对齐或哪一面朝上。</p>
     <p>比例来自画面面积估算，无法判断的次数按进入该状态计。语音仅使用设备上的中文语音。画面在本机处理，导出只含检测数据，不含图像和音频。</p>
   </div>
   <div id="cutHelp" hidden>
@@ -932,51 +932,119 @@ dialog p{color:#425455}
       return true;
     }
 
+    // Measure exposure on the previous sheet, not just its centroid. A fold
+    // can uncover the centroid, or put it under a thumb or crease shadow.
+    illumination(rgba,neutral) {
+      const {last,support,color:[R,G,B],w,h}=this;
+      if(!support||!last||last.clipped||last.area<this.initialArea*.22)return null;
+      const {x0,x1,y0,y1}=last;
+      const outside=[],inside=[];
+      const sample=(u,v,outer)=>{
+        const x=Math.floor(x0+u*(x1+1-x0)),y=Math.floor(y0+v*(y1+1-y0));
+        if(x<0||x>=w||y<0||y>=h||!outer&&!support[y*w+x])return;
+        const k=4*(y*w+x),r=rgba[k],g=rgba[k+1],b=rgba[k+2];
+        const l=(r+2*g+b)/4,dr=r-g-(R-G),db=b-g-(B-G);
+        if(outer){outside.push({l,dr,db});return;}
+        if(l<Math.max(110,(R+2*G+B)/8)||Math.max(r,g,b)-Math.min(r,g,b)>=45)return;
+        // Bound the white-balance correction against the original pick on
+        // every frame. Never bootstrap a new colour from a past correction.
+        if(Math.max(0,dr,db)-Math.min(0,dr,db)>(neutral?19:25)||
+            !neutral&&R<=B+6&&r-b>12)return;
+        if(outside.filter(p=>Math.abs(p.l-l)<15&&Math.abs(p.dr-dr)<7&&Math.abs(p.db-db)<7).length>7)return;
+        inside.push({l,dr,db});
+      };
+      for(let i=0;i<7;i++){
+        const t=(i+.5)/7;
+        for(const u of [-.12,1.12]){sample(t,u,true);sample(u,t,true);}
+      }
+      for(let i=0;i<7;i++)for(let j=0;j<7;j++)sample((i+.5)/7,(j+.5)/7,false);
+      if(inside.length<12||outside.length<10)return null;
+      const median=key=>inside.map(p=>p[key]).sort((a,b)=>a-b)[inside.length>>1];
+      const dr=neutral?median('dr'):0,db=neutral?median('db'):0;
+      const levels=inside.filter(p=>!neutral||Math.abs(p.dr-dr)<8&&Math.abs(p.db-db)<8)
+        .map(p=>p.l).sort((a,b)=>a-b);
+      if(levels.length<12)return null;
+      const light=this.light+.7*(levels[levels.length>>1]-this.light);
+      // Retain both modes when a broad cast shadow splits a full sheet.
+      // Only accept a local lighting range absent from its surroundings.
+      const q1=levels[levels.length>>2],q3=levels[levels.length-1-(levels.length>>2)];
+      if(q3-q1>q3*.38)return null;
+      const low=Math.min(light-35,q1-9),high=Math.max(light+35,q3+9);
+      const floor=Math.max(95,light*.60);
+      const near=outside.filter(p=>p.l>=floor&&p.l<=high&&
+        (!neutral||Math.max(0,p.dr-dr,p.db-db)-Math.min(0,p.dr-dr,p.db-db)<13));
+      if(near.filter(p=>p.l>=low).length>7)return null;
+      return {light,dr,db,low,high,floor:near.length>7?low:floor};
+    }
+
+    // Bit 0 means paper, bit 1 means a darker pixel of compatible chroma.
+    // A short dark run needs three strong neighbours at BOTH ends. Do not
+    // extrapolate through exterior edges or use a repaired run as a seed.
+    bridgeShadows() {
+      const {w,h,mask}=this;
+      const limit=Math.min(22,Math.round(.125*Math.sqrt(this.initialArea)));
+      function scan(start,n,step){
+        for(let i=3;i<n-3;i++){
+          if(!(mask[start+i*step]&2))continue;
+          const a=i;
+          while(i<n&&(mask[start+i*step]&2))i++;
+          if(i-a>limit||i>n-3)continue;
+          const l=start+(a-1)*step,r=start+i*step;
+          if(mask[l]===1&&mask[l-step]===1&&mask[l-2*step]===1&&
+             mask[r]===1&&mask[r+step]===1&&mask[r+2*step]===1)
+            for(let k=a;k<i;k++)mask[start+k*step]=3;
+        }
+      }
+      for(let y=0;y<h;y++)scan(y*w,w,1);
+      for(let x=0;x<w;x++)scan(x,h,w);
+    }
+
+    // Isolated colour noise can carve out an entire 11x11 opening. Repair
+    // only near misses flanked by paper on three sides. Bit 2 marks those candidates, so a repair cannot seed another repair.
+    patchSpeckles(){
+      const {w,h,mask}=this;
+      for(let y=1;y<h-1;y++)for(let p=y*w+1,end=(y+1)*w-1;p<end;p++){
+        if(mask[p]!==4)continue;
+        const sides=(mask[p-1]===1)+(mask[p+1]===1)+(mask[p-w]===1)+(mask[p+w]===1);
+        if(sides>=3)mask[p]=5;
+      }
+    }
+
     segment(rgba) {
       const [R,G,B]=this.color, peak=Math.max(R,G,B);
       if(this.pale){
-        // The background may also be nearly grey. Follow exposure at the
-        // last paper centre and retain a lower bound tied to calibration.
         const initial=(R+2*G+B)/4;
-        if(this.last){
-          const x=Math.floor(this.last.center[0]),y=Math.floor(this.last.center[1]);
-          const values=[];
-          for(let j=y-6;j<=y+6;j+=3)for(let i=x-6;i<=x+6;i+=3){
-            if(i<0||j<0||i>=this.w||j>=this.h)continue;
-            const k=4*(j*this.w+i);
-            const r=rgba[k],g=rgba[k+1],b=rgba[k+2];
-            if(Math.max(r,g,b)-Math.min(r,g,b)<45 && (R>B+6 || r-b<=12))
-              values.push((r+2*g+b)/4);
-          }
-          const mid=values.sort((a,b)=>a-b)[values.length>>1];
-          if(values.length>=13&&mid>=Math.max(110,initial*.50))this.light+=.7*(mid-this.light);
-        }
-        const low=Math.max(95,initial*.43,this.light-35),high=this.light+35;
-        const rg=(R-G)/peak,gb=(G-B)/peak;
-        // A nearly neutral, non-clipped sample carries little hue information.
-        // Bound the channel differences directly so a similarly bright but
-        // slightly tinted background cannot bridge the edge of the sheet.
         const neutral=peak<250 && peak-Math.min(R,G,B)<peak*.06;
+        const meter=this.illumination(rgba,neutral);
+        const low=Math.max(95,initial*.43,meter?.low??this.light-35),high=meter?.high??this.light+35;
+        const floor=Math.max(95,initial*.43,meter?.floor??low);
+        const red=R+(meter?.dr??0),blue=B+(meter?.db??0);
+        const rg=(R-G)/peak,gb=(G-B)/peak;
         const {mask}=this;
+        let shadows=false,noise=false;
         for(let p=0,j=0;p<mask.length;p++,j+=4){
           const r=rgba[j],g=rgba[j+1],b=rgba[j+2],m=Math.max(r,g,b);
           const light=r+2*g+b;
-          if(light<4*low||light>4*high){mask[p]=0;continue;}
+          if(light<4*floor||light>4*high){mask[p]=0;continue;}
           if(neutral){
-            const dr=r-R,dg=g-G,db=b-B;
-            mask[p]=Math.max(dr,dg,db)-Math.min(dr,dg,db)<13?1:0;
-            continue;
+            const dr=r-red,dg=g-G,db=b-blue;
+            const span=Math.max(dr,dg,db)-Math.min(dr,dg,db);
+            mask[p]=span<13?1:0;
+            if(span>=13&&span<22&&light>=4*low){mask[p]=4;noise=true;}
+          }else{
+            // Allow a neutral highlight. Reject most skin and warm backgrounds.
+            const x=r-g-rg*m,y=g-b-gb*m;
+            mask[p]=Math.min(r,g,b)>.80*m &&
+              (R>B+6 || r-b<=12) &&
+              Math.abs(x)<.09*m+4 && Math.abs(y)<.096*m+4 &&
+              Math.abs(x+y)<.142*m+4 ? 1 : 0;
           }
-          // Allow a neutral highlight. Limit the combined deviation so that
-          // warm fingers and most shaded backgrounds stay outside the mask.
-          const x=r-g-rg*m,y=g-b-gb*m;
-          mask[p]=Math.min(r,g,b)>.80*m &&
-            (R>B+6 || r-b<=12) &&
-            Math.abs(x)<.09*m+4 && Math.abs(y)<.096*m+4 &&
-            Math.abs(x+y)<.142*m+4 ? 1 : 0;
+          if(mask[p]&&light<4*low){mask[p]=2;shadows=true;}
         }
+        if(noise)this.patchSpeckles();
+        if(shadows)this.bridgeShadows();
         this.openMask();
-        return;
+        return meter?.light;
       }
       const X=R-0.5*(G+B), Y=(G-B)*0.8660254;
       const length=Math.hypot(X,Y), u=X/length, v=Y/length;
@@ -1016,7 +1084,7 @@ dialog p{color:#425455}
         for(let y=0;y<h;y++){
           let row=0;
           for(let x=0,k=(y+1)*step+1;x<w;x++,k++){
-            row+=mask[y*w+x];sums[k]=sums[k-step]+row;
+            row+=(mask[y*w+x]&1);sums[k]=sums[k-step]+row;
           }
         }
         for(let y=0;y<h;y++){
@@ -1057,7 +1125,11 @@ dialog p{color:#425455}
         const clipped=x0===0 || y0===0 || x1===w-1 || y1===h-1;
         // A fold can halve the area and move the centroid in a single step.
         // Rank by proximity rather than requiring the old centre to be inside.
-        const cost=last ? Math.hypot(center[0]-last.center[0],center[1]-last.center[1])/
+        const shift=last?Math.hypot(center[0]-last.center[0],center[1]-last.center[1]):0;
+        // A small, distant scrap must not take over the proximity anchor
+        // during a single missing frame. A nearby folded sheet still ranks.
+        if(area<this.initialArea*.22&&shift>Math.sqrt(this.initialArea)*.85)continue;
+        const cost=last ? shift/
           Math.sqrt(last.area)+0.55*Math.abs(Math.log(area/last.area)) : 0;
         if (cost<bestCost) {
           left.fill(w,y0,y1+1);
@@ -1069,7 +1141,7 @@ dialog p{color:#425455}
           }
           const poly=outline(left,right,y0,y1,area);
           if (poly.length>=3) {
-            best={poly,area,center,clipped};
+            best={poly,area,center,clipped,x0,x1,y0,y1};
             bestCost=cost;
           }
         }
@@ -1081,13 +1153,16 @@ dialog p{color:#425455}
 
     find(rgba,w,h,preview=false) {
       if (!this.color || w!==this.w || h!==this.h || rgba.length!==w*h*4) return null;
-      this.segment(rgba);
+      const light=this.segment(rgba);
       // Flood fill consumes the mask. Retain one working copy for testing
       // whether the middle is clear, shared with the optional debug view.
       this.support??=new Uint8Array(this.mask.length);
       this.support.set(this.mask);
       this.preview=preview?this.support:null;
-      return this.component();
+      const region=this.component();
+      // A failed measurement must not set the exposure for the next frame.
+      if(light!==undefined&&region&&!region.clipped&&region.area>=this.initialArea*.22)this.light=light;
+      return region;
     }
     clearMiddle(corners){
       const [a,b,,d]=corners;
@@ -1157,7 +1232,49 @@ dialog p{color:#425455}
     }
     return best;
   }
-  function trapezoidFit(poly,target){
+  // In short-side units the diagonal runs from (1,0) to (0,1) in either
+  // orientation. Probe the segmented pixels, since the convex hull alone
+  // turns bowed or stair-stepped edges into apparently straight lines.
+  function diagonalEdge(mask,rect,u,v,comparison){
+    const [a,b,,d]=rect.corners,portrait=u>v,ratio=1/Math.min(u,v);
+    const at=(along,across)=>{
+      const x=u*(portrait?across:along),y=v*(portrait?along:across);
+      const col=Math.floor(a[0]+x*(b[0]-a[0])+y*(d[0]-a[0]));
+      const row=Math.floor(a[1]+x*(b[1]-a[1])+y*(d[1]-a[1]));
+      return col>=0&&col<mask.w&&row>=0&&row<mask.h&&mask.support[row*mask.w+col];
+    };
+    const edges=[];
+    for(let i=2;i<=18;i++){
+      const y=i/20;
+      let run=0,gap=false;
+      for(let j=-20;j<=21;j++){
+        const x=1-y+j/80;
+        if(x<=0||x>=ratio)continue;
+        if(!at(x,y)){gap=true;run=0;continue;}
+        // Midpoint of the transition preceding three paper samples.
+        if(gap&&++run===3){edges.push([y,x-2.5/80]);break;}
+      }
+    }
+    if(edges.length<13)return false;
+    // Median slopes of well-separated pairs discount a fingertip at one end.
+    const median=values=>values.sort((a,b)=>a-b)[values.length>>1];
+    const slopes=[];
+    for(const [y,x] of edges)for(const [t,s] of edges)
+      if(t-y>=.35)slopes.push((s-x)/(t-y));
+    const slope=median(slopes),start=median(edges.map(([y,x])=>x-y*slope));
+    const end=start+slope;
+    const inliers=edges.filter(([y,x])=>Math.abs(x-start-y*slope)<.028).length;
+    Object.assign(comparison,{diagStart:start,diagEnd:end,diagInliers:inliers});
+    // Opening the pale mask can round off the acute tip at the far end.
+    if(inliers<13||Math.abs(slope+1)>.18||Math.abs(start-1)>.12||Math.abs(end)>.18)return false;
+    // Require a visible outer lip beside the crease as well as a filled strip.
+    let hits=0;
+    for(const y of [.08,.24,.4,.6,.76,.92])for(const x of [.15,.4,.65,.86])
+      if(at(1+(ratio-1)*x,y))hits++;
+    comparison.stripHits=hits;
+    return hits>=20&&(at(1+(ratio-1)*.65,.08)||at(1+(ratio-1)*.86,.08));
+  }
+  function trapezoidFit(poly,target,mask,rect,comparison){
     // In unit sheet coordinates, the desired shape is the box clipped by
     // one diagonal. Compare areas, allowing extra vertices along an edge.
     const u=target.crease[0][0],v=target.crease[1][1];
@@ -1176,9 +1293,15 @@ dialog p{color:#425455}
     if(intersection.length<3)return false;
     const overlap=area(intersection);
     const union=area(poly)+target.fraction-overlap;
-    // Both ends of the crease and the retained strip need visible support.
-    return overlap>=.86*union&&target.target.every(([x,y])=>
-      poly.some(q=>distance(q,[x,y])<.17));
+    if(comparison)comparison.diagIoU=overlap/union;
+    if(overlap<.86*union)return false;
+    const corners=[[u,0],[0,v],[1,1],u<v?[1,0]:[0,1]];
+    const supported=corners.filter(p=>poly.some(q=>distance(q,p)<.17)).length;
+    // A colour recovery probe has no retained mask. Keep its stricter
+    // four-corner gate. Only verified edges can stand in for a missing corner.
+    if(!mask)return supported===4;
+    return supported>=3&&diagonalEdge(mask,rect,u,v,comparison)&&
+      (supported===4||clearTrapezoid(mask,rect,target));
   }
   function clearTrapezoid(mask,rect,target){
     // Check the interior separately from the boundary where fingers grip.
@@ -1188,6 +1311,10 @@ dialog p{color:#425455}
     for(let i=2;i<=14;i++)for(let j=2;j<=14;j++){
       const x=i/16,y=j/16;
       if(x/u+y/v<1.16)continue;
+      // The junction of the crease and strip is checked by the edge probes.
+      // Keep a local fingertip there out of the interior coverage estimate.
+      const along=u<v?x/u:y/v,across=u<v?y:x;
+      if(sq(along-1)+sq(across)<sq(.3))continue;
       const col=Math.floor(a[0]+x*(b[0]-a[0])+y*(d[0]-a[0]));
       const row=Math.floor(a[1]+x*(b[1]-a[1])+y*(d[1]-a[1]));
       if(col>=0&&col<mask.w&&row>=0&&row<mask.h)seen+=mask.support[row*mask.w+col];
@@ -1212,21 +1339,45 @@ dialog p{color:#425455}
   // Recover a guide from the remaining edges of an otherwise full-size sheet.
   // Use the more complete axis to estimate scale. Never feed an estimate
   // back into the reference dimensions or into the fold verdict.
-  function gripPose(rect,base,last,now,visible,compact,confirmed){
+  function gripPose(rect,base,last,now,visible,compact,confirmed,previous){
     if(!last||now-last.time>(confirmed?1500:350)||now<last.time||compact<.65)return null;
-    const w=base.w*base.scale,h=base.h*base.scale;
+    // A sustained grip can change distance. Compare consecutive estimated
+    // scales locally but always bound them against the last measured sheet.
+    const ref=now-last.time<=120&&last.scale?last.scale:base.scale;
+    const w=base.w*ref,h=base.h*ref;
     const x=rect.w/w,y=rect.h/h;
-    if(Math.min(x,y)<.74||Math.max(x,y)>1.15||Math.max(x,y)<(confirmed ? .75 : .84)||
+    if(Math.min(x,y)<.74*Math.max(1,x,y)||Math.max(x,y)>1.15||Math.max(x,y)<(confirmed ? .75 : .84)||
         visible/(w*h)<.43||visible/(rect.w*rect.h)<.54||
         distance(last.center,rect.center)>Math.min(w,h)*.31)return null;
     const delta=turn(rect.theta-last.theta);
     if(Math.abs(delta)>.34)return null;
-    const theta=last.theta+.72*delta,c=Math.cos(theta),s=Math.sin(theta);
+    const dt=previous&&last.time-previous.time;
+    const step=dt>0&&dt<=120&&now-last.time<=120&&distance(previous.center,last.center)<.07*Math.min(w,h)?
+      Math.min(1.25,(now-last.time)/dt):0;
+    const predicted=last.center.map((v,i)=>v+(step?step*(v-previous.center[i]):0));
+    const spin=step?step*turn(last.theta-previous.theta):0;
+    const theta=last.theta+.72*delta+.28*spin,c=Math.cos(theta),s=Math.sin(theta);
     const scale=Math.max(confirmed ? .75 : .91,Math.min(1.09,Math.max(x,y)));
-    const center=rect.center.map((v,i)=>last.center[i]*.32+v*.68);
+    if(!within(scale*ref,base.scale,.29))return null;
+    // A hidden strip displaces the visible centre by half its width. Anchor
+    // on the opposite edge only if the predicted centre and hull agree.
+    const center=rect.center.slice();
+    const axis=x<y?0:1,ux=axis===0?c:-s,uy=axis===0?s:c;
+    const gap=(axis===0?w*(scale-x):h*(scale-y))/2;
+    const offset=ux*(predicted[0]-center[0])+uy*(predicted[1]-center[1]);
+    if(gap>.025*Math.min(w,h)&&Math.abs(offset)>.4*gap&&
+        Math.abs(Math.abs(offset)-gap)<.07*Math.min(w,h)){
+      const side=offset<0?1:0;
+      const edge=rect.units.filter(p=>Math.abs(p[axis]-side)<.05).map(p=>p[1-axis]);
+      if(Math.max(...edge)-Math.min(...edge)>.5){
+        center[0]+=Math.sign(offset)*gap*ux;
+        center[1]+=Math.sign(offset)*gap*uy;
+      }
+    }
+    for(let i=0;i<2;i++)center[i]=predicted[i]*.32+center[i]*.68;
     const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[
       center[0]+scale*(u*w*c-v*h*s)/2,center[1]+scale*(u*w*s+v*h*c)/2]);
-    return {theta,center,corners,time:now};
+    return {theta,center,corners,time:now,scale:scale*ref};
   }
   // Count paper-coloured pixels inside the projected full sheet, including
   // islands separated by fingers. The missing portion is not proof of a hand.
@@ -1312,6 +1463,50 @@ dialog p{color:#425455}
     // Contrasting bands are ordinary on a multi-colour background.
     return total>10&&foreign/total>.38||!!base.mat?.uniform&&paired>=25&&changed/paired>.62;
   }
+  // Give fingertip notches a separate route through the density check. A
+  // convex hull alone would also fill a central hole or join unrelated edges.
+  function supportedRim(mask,rect){
+    const [a,b,,d]=rect.corners;
+    const at=(u,v)=>{
+      const x=Math.floor(a[0]+u*(b[0]-a[0])+v*(d[0]-a[0]));
+      const y=Math.floor(a[1]+u*(b[1]-a[1])+v*(d[1]-a[1]));
+      return x>=0&&x<mask.w&&y>=0&&y<mask.h?mask.support[y*mask.w+x]:0;
+    };
+    for(const margin of [.08,.92]){
+      let row=0,col=0;
+      for(let i=1;i<16;i++){
+        row+=at(i/16,margin);
+        col+=at(margin,i/16);
+      }
+      if(Math.min(row,col)<10)return false;
+    }
+    return true;
+  }
+
+  // With a visibly slanted crease the reflected flap protrudes at one end,
+  // leaving the opposite corner exposed at the other. In the crease basis
+  // both tips sit in from the outer edge, with a shorter edge between them.
+  // This is a prompt to compare the corners, never evidence of a good fold.
+  function skewedHalf(kind,rect,compact,rawW,rawH){
+    if(kind==='diag'||rect.units.length<6||rect.units.length>9||compact<.74||compact>.95)return false;
+    const lr=kind==='lr';
+    const across=lr?rawW:rawH,along=lr?rawH:rawW;
+    if(across<.36||across>.82||along<.8||along>1.6||across/along>.53)return false;
+    const units=lr?rect.units:rect.units.map(([x,y])=>[y,x]);
+    return [0,1].some(side=>{
+      const points=units.map(([x,y])=>[Math.abs(x-side),y]);
+      const crease=points.filter(([x])=>x<.035);
+      const edge=points.filter(([x])=>x>.965);
+      const top=points.find(([,y])=>y<.025);
+      const bottom=points.find(([,y])=>y>.975);
+      if(crease.length!==2||edge.length!==2||!top||!bottom)return false;
+      const span=pair=>Math.abs(pair[0][1]-pair[1][1]);
+      const centered=pair=>Math.abs(pair[0][1]+pair[1][1]-1)<.07;
+      return centered(crease)&&centered(edge)&&span(crease)>.65&&span(crease)<.93&&
+        span(edge)>.23&&span(edge)<span(crease)-.08&&
+        top[0]>.55&&top[0]<.91&&Math.abs(top[0]-bottom[0])<.07;
+    });
+  }
   class FoldTracker {
     constructor(kind='lr'){this.kind=kind;this.reset();}
     reset(){
@@ -1368,20 +1563,77 @@ dialog p{color:#425455}
       // While a hand hides the corners the sheet can turn past the nearest
       // 90-degree basis. Only switch axes with recent motion in that direction
       // and both original edge lengths. Never complete a fold from this cue.
-      const base=this.base,last=this.guide,first=this.motion[0];
-      if(!base||!last||!first||now-last.time<100||now-last.time>900||
-          last.time-first.time<150||Math.abs(Math.log(base.ratio))<.2)return null;
+      const base=this.base,last=this.guide;
+      if(!base||!last||this.axisConflict||this.stable||now-last.time<100||now-last.time>900||
+          Math.abs(Math.log(base.ratio))<.2)return null;
+      // Use recent motion so a reversal just before the loss takes precedence.
+      const history=this.motion.filter(p=>last.time-p.time<=300),first=history[0];
+      if(history.length<3||last.time-first.time<150)return null;
       const trend=turn(last.theta-first.theta);
       if(Math.abs(trend)<.15||Math.abs(Math.log(rect.h/rect.w/base.ratio))>.18||
-          !within(rect.h,base.w*base.scale,.19)||!within(rect.w,base.h*base.scale,.19)||
           distance(last.center,rect.center)>Math.min(base.w,base.h)*base.scale*.65||
           m.area/(rect.w*rect.h)<.69)return null;
+      for(let i=1;i<history.length;i++){
+        const a=history[i-1],b=history[i];
+        if(b.time-a.time>125||turn(b.theta-a.theta)*Math.sign(trend)<-.05)return null;
+      }
       const alt=bounds(m.poly,last.theta+Math.sign(trend)*Math.PI/2,base.ratio);
       if(!alt)return null;
       const delta=turn(alt.theta-last.theta)*Math.sign(trend);
-      if(delta<.68||delta>1.62||Math.abs(Math.log(alt.w/alt.h/base.ratio))>.18||
-          !within(alt.w,base.w*base.scale,.19)||!within(alt.h,base.h*base.scale,.19))return null;
+      const expected=Math.abs(trend)*(now-last.time)/(last.time-first.time);
+      const scale=Math.sqrt(alt.w*alt.h/(base.w*base.h));
+      if(delta<.68||delta>2.05||Math.abs(delta-expected)>.5||
+          Math.abs(Math.log(alt.w/alt.h/base.ratio))>.115||!within(scale,base.scale,.29))return null;
+      // Larger jumps need both an intact rectangle and a close speed prediction.
+      if((delta>1.62||!within(scale,base.scale,.165))&&
+          (Math.abs(delta-expected)>.32||m.area/(alt.w*alt.h)<.90||
+           distance(last.center,alt.center)>.35*Math.min(base.w,base.h)*base.scale))return null;
       return alt;
+    }
+    // A miss consumes a vote. A confirmed cover, a full sheet or an
+    // orientation conflict always invalidates the entire observation.
+    miss(now){
+      const s=this.stable;
+      if(!s||now<=s.last.time||now-s.last.time>110||s.gaps>=2){
+        this.stable=null;
+        return false;
+      }
+      s.samples.push({time:now,hit:false});
+      s.gaps++;
+      return true;
+    }
+    settle(now,h,rect,status){
+      const {reason}=status,match=reason==='match';
+      const {width,height,fraction,factor}=this.comparison;
+      const current={time:now,hit:true,center:rect.center,theta:rect.theta,width,height,fraction,factor};
+      let s=this.stable;
+      // A marginal overshoot may interrupt the mask for one or two frames.
+      // Neither frame is entitled to the last successful verdict.
+      if(s?.reason==='match'&&reason==='offset'&&Math.min(width,height)<.60&&this.miss(now))
+        return {...status,state:'checking'};
+      const last=s?.last;
+      const dt=last?now-last.time:0;
+      // Compare motion locally. A long smooth translation or turn need not
+      // stay within a fixed radius of the very first camera frame.
+      if(!s||s.reason!==reason||dt<=0||dt>180||
+          distance(last.center,rect.center)>h*(.026+.00062*dt)||
+          Math.abs(turn(rect.theta-last.theta))>.071+.0011*dt||
+          Math.abs(Math.log(factor/last.factor))>.10+.00042*dt){
+        s=null;
+      }
+      const samples=s?s.samples:[];
+      while(samples.length&&(now-samples[0].time>880||!samples[0].hit))samples.shift();
+      // The normalised silhouette must stay consistent across the window,
+      // even if the paper moves. Never stitch together separate folds.
+      if(samples.some(p=>p.hit&&(Math.abs(fraction-p.fraction)>.075||
+          Math.abs(width-p.width)>.08||Math.abs(height-p.height)>.08)))samples.length=0;
+      samples.push(current);
+      this.stable={reason,samples,last:current,gaps:0};
+      const elapsed=now-samples[0].time;
+      const hits=samples.reduce((n,p)=>n+Number(p.hit),0);
+      if(elapsed>=670&&hits>=7&&hits>=samples.length*.8)
+        return {...status,state:match?'matched':'mismatch'};
+      return {...status,state:elapsed<200?'folding':'checking'};
     }
     update(data,w,h,now,preview=false){
       const prior=this.base;
@@ -1389,7 +1641,8 @@ dialog p{color:#425455}
       this.edgeRun=null;
       this.region=null;this.rect=null;this.comparison=null;
       const hide=(reason='blocked')=>{
-        this.stable=null;
+        if(['missing','sparse','complex'].includes(reason))this.miss(now);
+        else this.stable=null;
         if(prior)this.lostSince??=now;
         if(prior&&this.rect&&['sparse','complex'].includes(reason)){
           const r=this.rect,m=this.region;
@@ -1403,8 +1656,10 @@ dialog p{color:#425455}
               within(r.w,run.w,.08)&&within(r.h,run.h,.08);
             this.edgeRun={time:now,center:r.center,theta:r.theta,w:r.w,h:r.h,n:same?run.n+1:1};
           }
-          const pose=gripPose(r,prior,this.guide,now,m.area,compact,this.edgeRun?.n>=3);
+          const pose=!this.axisConflict&&gripPose(r,prior,this.guide,now,m.area,compact,
+            this.edgeRun?.n>=3,this.motion.at(-2));
           if(pose&&pose.corners.every(([x,y])=>x>=0&&y>=0&&x<w&&y<h)){
+            this.stable=null;
             this.trackGuide(pose);this.theta=pose.theta;
             return {...sheetView('grip',pose.corners,this.mask),reason:'grip'};
           }
@@ -1412,7 +1667,7 @@ dialog p{color:#425455}
         return {state:prior?'uncertain':'search',ok:false,reason,corners:null};
       };
       if(!this.color)return hide('pick');
-      if(this.lastTime!==null && (now-this.lastTime>450||now<this.lastTime))this.stable=null;
+      if(this.lastTime!==null&&(now-this.lastTime>180||now<=this.lastTime))this.stable=null;
       this.lastTime=now;
       this.recoverPaper(data,w,h,now);
       const m=this.region=this.mask.find(data,w,h,preview);
@@ -1465,16 +1720,21 @@ dialog p{color:#425455}
       if(swing>.68&&!resumed)return hide('rotation');
       const relativeWidth=rw/prior.w,relativeHeight=rh/prior.h;
       const zoom=Math.sqrt(relativeWidth*relativeHeight);
+      // A notched edge plus a shortened axis can look almost squarely held.
+      // Keep it out of the measured reference, even with four visible corners.
+      if(solid<.95&&compact>.86&&aspectError>.07&&aspectError<.21)return hide('sparse');
+      const reacquired=resumed||this.guide?.scale&&now-this.guide.time<=120&&
+        within(zoom,this.guide.scale,.08)&&aspectError<.07&&compact>.91&&solid>.95;
       // A grip and mask cleanup can add extra short edges on an intact sheet.
       const rounded=compact>.835&&solid>.935&&m.poly.length<=12;
       const whole=(grip||solid>=.92&&(compact>.903||tilted||rounded)) && aspectError<.116 &&
-        within(zoom,prior.scale,.165) && zoom>.6 && zoom<1.65;
+        (within(zoom,prior.scale,.165)||reacquired) && zoom>.6 && zoom<1.65;
       if(whole){
         this.confirmRecovery();
         this.axisConflict=false;
         this.theta=rect.theta;this.stable=null;
         this.trackGuide({center:rect.center,theta:rect.theta,time:now});
-        prior.scale=prior.scale*.72+zoom*.28;prior.center=rect.center;
+        prior.scale=reacquired?zoom:prior.scale*.72+zoom*.28;prior.center=rect.center;
         return sheetView('ready',oriented(m.poly,rect),this.mask);
       }
       if(resumed)return hide('rotation');
@@ -1485,28 +1745,45 @@ dialog p{color:#425455}
       // A rotated rectangular sheet and a half fold can have identical
       // proportions. Remember a full-sized, swapped-axis observation across
       // later zoom changes until a trustworthy unfolded pose returns.
+      // The first frame after a loss can already be smaller. A centred,
+      // axis-swapped return offers no evidence for choosing a fold over a turn.
+      const centeredReturn=this.lostSince!==null&&now-this.lostSince>=150&&this.guide&&now-this.guide.time>=150&&
+        distance(rect.center,this.guide.center)<.18*Math.min(prior.w,prior.h)*prior.scale;
       if(Math.abs(Math.log(prior.ratio))>.2&&Math.abs(Math.log(ratio*prior.ratio))<.11&&
-          rawW*rawH>.96&&Math.max(rawW,rawH)>1.36&&compact>.86)this.axisConflict=true;
+          (rawW*rawH>.96&&Math.max(rawW,rawH)>1.36||centeredReturn)&&compact>.86)this.axisConflict=true;
       if(this.axisConflict)return hide('orientation');
       const reference=this.kind==='lr'?rawH:this.kind==='tb'?rawW:1;
       const rescale=this.kind!=='diag'&&reference>=.74&&reference<=1.35&&
         (this.kind==='lr'?rawW:rawH)<reference*.84;
       const diagScale=this.kind==='diag'&&aspectError<.15&&
         Math.min(rawW,rawH)>=.74&&Math.max(rawW,rawH)<=1.35;
-      const factor=rescale?reference:diagScale?Math.sqrt(rawW*rawH):1;
+      // A fold along the other axis has a different intact scale reference.
+      // Use it only to explain the error. The chosen task still controls success.
+      const otherRef=this.kind==='lr'?rawW:rawH;
+      const otherAxis=this.kind!=='diag'&&!rescale&&otherRef>=.74&&otherRef<=1.35&&
+        within(reference/otherRef,.5,.11);
+      const factor=rescale?reference:otherAxis?otherRef:diagScale?Math.sqrt(rawW*rawH):1;
       const width=rawW/factor,height=rawH/factor;
       const fullArea=prior.w*prior.h*sq(prior.scale*factor);
       const fraction=filled/fullArea;
       this.comparison={width,height,compact,solid,fraction,rawW,rawH,factor};
+      if(skewedHalf(this.kind,rect,compact,rawW,rawH)&&this.mask.clearMiddle(rect.corners)){
+        if(foreignObject(data,w,h,rect,prior,this.kind,this.comparison))return hide('covered');
+        return this.settle(now,h,rect,{ok:true,corners:null,outline:m.poly,fraction:m.area/fullArea,reason:'skew'});
+      }
       if(width>1.18||height>1.18||fraction<.29||fraction>1.08)return hide('distance');
       const target=template(this.kind,prior.w,prior.h);
-      const supportedBox=rescale&&compact>.875&&solid>=.957&&
-        [[0,0],[1,0],[1,1],[0,1]].every(p=>rect.units.some(q=>distance(p,q)<.16));
+      const boxCorners=[[0,0],[1,0],[1,1],[0,1]].every(p=>rect.units.some(q=>distance(p,q)<.16));
+      const supportedBox=rescale&&compact>.875&&solid>=.957&&boxCorners;
       if(m.poly.length>(diagScale||supportedBox?10:7))return hide('complex');
-      const diag=diagScale&&trapezoidFit(rect.units,target);
-      if(solid<.957&&!(diag&&clearTrapezoid(this.mask,rect,target)))return hide('sparse');
-      if(swing<.32)this.theta=rect.theta;
+      const diag=diagScale&&trapezoidFit(rect.units,target,this.mask,rect,this.comparison);
       const isBox=compact>.936||rescale&&compact>.905&&solid>.97||supportedBox;
+      const halfCandidate=this.kind!=='diag'&&isBox&&(rescale||otherAxis);
+      if(halfCandidate&&solid<.99&&!this.mask.clearMiddle(rect.corners))return hide('sparse');
+      const rim=halfCandidate&&compact>.91&&solid<.957&&
+        rect.units.length<=10&&boxCorners&&supportedRim(this.mask,rect);
+      if(solid<.957&&!rim&&!(diag&&clearTrapezoid(this.mask,rect,target)))return hide('sparse');
+      if(swing<.32)this.theta=rect.theta;
       const lr=isBox&&within(width,.5,.11)&&within(height,1,.095);
       const tb=isBox&&within(width,1,.095)&&within(height,.5,.11);
       // A small clipped corner can compound an already foreshortened edge.
@@ -1516,50 +1793,29 @@ dialog p{color:#425455}
       const cornerLoss=halfBox&&compact>=.92&&solid>=.97&&fraction<.435?
         Math.min(.025,width*height-fraction):0;
       const match=(halfBox||this.kind==='diag'&&diag)&&within(fraction+cornerLoss,target.fraction,.13);
-      if(match && foreignObject(data,w,h,rect,prior,this.kind,this.comparison))return hide('covered');
+      const axis=lr&&this.kind!=='lr'||tb&&this.kind!=='tb';
+      const observed=axis?(lr?'lr':'tb'):this.kind;
+      if((match||axis||halfCandidate)&&foreignObject(data,w,h,rect,prior,observed,this.comparison))
+        return hide('covered');
       if(match)this.confirmRecovery();
       else this.lostSince=null;
       let reason='shape';
-      if(lr&&this.kind!=='lr'||tb&&this.kind!=='tb')reason='axis';
-      else if(isBox&&this.kind!=='diag'&&(this.kind==='lr'?width:height)>.56)reason='third';
       if(match)reason='match';
-      const status={ok:true,corners:null,outline:m.poly,fraction:m.area/fullArea,reason};
-      const s=this.stable;
-      // Handheld paper can translate while its dimensions stay consistent.
-      // A short, bounded window tolerates an occasional outline fluctuation.
-      // An obscured frame clears the window in hide(). Only a strictly
-      // matching, unobscured current frame can receive a positive verdict.
-      if(match||s?.match&&now-s.lastHit<=110){
-        const samples=s?.match?s.samples:[];
-        while(samples.length&&now-samples[0].time>880)samples.shift();
-        const drifted=p=>distance(rect.center,p.center)>h*.085||
-          Math.abs(turn(rect.theta-p.theta))>.13||Math.abs(fraction-p.fraction)>.075||
-          Math.abs(width-p.width)>.08||Math.abs(height-p.height)>.08;
-        if(samples.some(drifted)||(s?.match&&now-s.lastHit>180))samples.length=0;
-        if(match||samples.length){
-          samples.push({time:now,center:rect.center,theta:rect.theta,width,height,fraction,match});
-          this.stable={match:true,lastHit:match?now:s.lastHit,samples};
-          const elapsed=now-samples[0].time;
-          const hits=samples.filter(p=>p.match).length;
-          if(match&&elapsed>=670&&hits>=7&&hits>=samples.length*.8)return {...status,state:'matched'};
-          return {...status,state:elapsed<200?'folding':'checking'};
-        }
+      else if(axis)reason='axis';
+      else if(halfCandidate){
+        const span=this.kind==='lr'?width:height;
+        if(span>.555&&span<.635)reason='offset';
+        else if(span>=.635)reason='third';
       }
-      // Require a settled non-matching silhouette before suggesting a correction.
-      const moved=!s||s.match||distance(rect.center,s.center)>Math.max(3,h*.018)||
-        Math.abs(turn(rect.theta-s.theta))>.045 || Math.abs(fraction-s.fraction)>.023 ||
-        Math.abs(width-s.width)>.03||Math.abs(height-s.height)>.03;
-      if(moved){
-        this.stable={since:now,center:rect.center,theta:rect.theta,width,height,match,fraction,n:1};
+      const status={ok:true,corners:null,outline:m.poly,fraction:m.area/fullArea,reason};
+      // Stay in progress on arbitrary intermediate shapes. Only well-supported
+      // evidence of a specific error should produce a correction.
+      const comparable=this.kind==='diag'&&m.poly.length<=6&&compact>.48&&fraction>.4&&fraction<.9&&width>.75&&height>.75;
+      if(reason==='shape'&&!comparable){
+        this.stable=null;
         return {...status,state:'folding'};
       }
-      s.n++;
-      if(now-s.since<670||s.n<7)return {...status,state:now-s.since<200?'folding':'checking'};
-      // A stationary, plausible fold is comparable. Do not grade arbitrary hands or scraps.
-      if((isBox && (within(width,1,.13)||within(height,1,.13))) ||
-         (m.poly.length<=5&&compact>.48&&fraction>.4&&fraction<.9&&width>.75&&height>.75))
-        return {...status,state:'mismatch'};
-      return hide();
+      return this.settle(now,h,rect,status);
     }
   }
   if(node)module.exports={FoldTracker,template};
@@ -1837,11 +2093,15 @@ dialog p{color:#425455}
       invalid:'请展开整张纸，用深色背景，再点一下纸面。',delay:'请检查摄像头，画面恢复后再试。',
       ready:step(tr.kind,tr.base?.w,tr.base?.h)+' 从圆点折向星星，沿虚线压平。',
       grip:'手挡住了一部分纸边，浅色虚线是估计位置。等纸面清楚后再核对。',
-      folding:'慢慢把纸折好，压平后移开小手。',checking:'让纸躺平，先别动，等我看一看。',
+      folding:'慢慢折，让两边碰一碰。',checking:'把纸面朝向镜头，让我看看纸边。',
       uncertain:reason==='orientation'?'请展开纸，转回刚才的方向。必要时重新取色。':
-        reason==='edges'?'把纸向中间移，让整张纸都入镜。':reason==='distance'?'把纸放回刚才的高度，再试一次。':'请移开手，把纸放平，让我看看。',
+        reason==='edges'?'把纸向中间移，让整张纸都入镜。':reason==='small'?'把纸拿近一点。':
+        reason==='distance'?'让纸离镜头和刚才差不多远。':reason==='rotation'?'慢一点转，让我看看四个角。':'捏住纸边，让我看看纸面。',
       matched:'外形对上了！展开这张纸，就能再试一次。',
-      mismatch:reason==='axis'?'试试另一个方向，按箭头重新折。':reason==='third'?'两边好像还没碰到。试着把纸边对齐。':'和示范比一比，把纸边对齐再试一次。'
+      mismatch:reason==='axis'?'试试另一个方向，按箭头重新折。':
+        reason==='third'?'还差一截，把这条边送到对面去。':
+        reason==='offset'?'两个角好像没碰齐。让角和角碰一碰。':
+        reason==='skew'?'纸边好像有点斜。两头的角都对齐，再压一压。':'和示范比一比，把纸边对齐再试一次。'
     }[state]||'点击展开的纸面，选取纸张颜色。';
     $('status').dataset.mode=state;
     $('status').className=['ready','matched'].includes(state)?'ok':'';
@@ -1916,7 +2176,8 @@ dialog p{color:#425455}
     edges:'色块接触画面边缘',small:'纸张太小',flat:'未找到完整的展开矩形',rotation:'方向变化过快',
     distance:'尺寸或面积变化过大',orientation:'长短边方向待确认',sparse:'色块有缺口或分割不完整',complex:'轮廓折点过多',
     blocked:'轮廓不可靠',covered:'露出区域与背景不符，请移开手',axis:'折叠轴不符',
-    third:'折后边长偏大',shape:'轮廓与目标有差异',match:'轮廓接近目标',lost:'定位已中断'};
+    third:'折后边长偏大',offset:'纸边可能未对齐',skew:'两端突出，折痕可能倾斜',
+    shape:'轮廓与目标有差异',match:'轮廓接近目标',lost:'定位已中断'};
   const round=v=>Math.round(v*100)/100;
   const point=p=>p.map(round);
   const label=({state,reason})=>[names[state]||state,reasons[reason]].filter(Boolean).join(' · ');
@@ -1935,7 +2196,7 @@ dialog p{color:#425455}
     return true;
   }
   function geometry(tr,result){
-    const {rect,region,base}=tr;
+    const {rect,region,base,stable}=tr;
     const corners=result.corners?.map(point)??null;
     const crease=corners?FoldVision.template(tr.kind,base.w,base.h).crease
       .map(uv=>point(PaperVision.project(result.corners,...uv))):null;
@@ -1944,6 +2205,9 @@ dialog p{color:#425455}
       aspect:rect?round(rect.w/rect.h):null,
       initialPx:base?Math.round(base.w*base.h):null,visiblePx:region?.area??0,
       reacquisitions:tr.reacquisitions,
+      axisConflict:tr.axisConflict,
+      evidence:stable?{reason:stable.reason,hits:stable.samples.filter(p=>p.hit).length,
+        frames:stable.samples.length,spanMs:Math.round(stable.last.time-stable.samples[0].time)}:null,
       projectedPx:result.projectedPx??null,
       occlusionPercent:result.occlusionEstimate==null?null:round(100*result.occlusionEstimate),
       outline:region?.poly.map(point)??null,
@@ -1991,6 +2255,7 @@ dialog p{color:#425455}
       '角度 '+(g.angleDeg??'—')+'° · 宽高比 '+(g.aspect??'—'),
       '初始矩形 '+(g.initialPx??'—')+' · 可见色块 '+g.visiblePx+' px²',
       '预计整纸 '+(g.projectedPx??'—')+' px² · 疑似遮挡 '+(g.occlusionPercent??'—')+'%',
+      g.evidence?'本轮核对 '+g.evidence.hits+'/'+g.evidence.frames+' 帧 · '+g.evidence.spanMs+' ms':'等待可核对的轮廓',
       '视频 '+(measured.videoFps??'—')+' · 识别 '+(measured.updatesPerSecond??'—')+' 帧/秒',
       '本帧 '+(measured.lastMs??'—')+' · P95 '+(measured.p95AlgorithmMs??'—')+' ms · 定位中断 '+stats.breaks+' 次'
     ].join('\n');
@@ -2067,7 +2332,7 @@ dialog p{color:#425455}
     stats.events=[];stats.samples=[];stats.reasons={};stats.eventCount=0;
     stats.probes={};
     stats.startTime=null;stats.lastSample=-Infinity;stats.camera=null;stats.folding=folding;
-    stats.fold={kind:method,outcome:'search',framesByState:{},checks:[],checkCount:0,fraction:null,unknowns:0};
+    stats.fold={version:'phase2',kind:method,outcome:'search',framesByState:{},checks:[],checkCount:0,fraction:null,unknowns:0};
     started=false;refreshStats();
   }
   function percentile(list,p){
@@ -2176,7 +2441,7 @@ dialog p{color:#425455}
         if(state==='uncertain')f.unknowns++;
         if(state==='matched'||state==='mismatch'){
           f.checkCount++;
-          f.checks.push({state,reason:result.reason,frame:s.frames});
+          f.checks.push({state,reason:result.reason,frame:s.frames,ms:Math.round((time-s.startTime)*1000)});
           if(f.checks.length>500)f.checks.shift();
         }
       }
@@ -2595,14 +2860,20 @@ dialog p{color:#425455}
   function tick(now){
     requestAnimationFrame(tick);
     if(!playing||needsSeek||document.hidden||!available)return;
-    if(lastFrame!==-1 && now-lastFrame<31)return;
+    // The folding camera is already limited to 30 fps. Check its frame
+    // counter every display tick so small scheduling shifts don't skip a frame.
+    if(lastFrame!==-1&&now-lastFrame<31&&!(folding&&source==='camera'))return;
     if(source==='demo'){
       time=Math.min(total,(now-clock)/1000);time=Math.max(0,time);
     }else{
       const count=video.getVideoPlaybackQuality?.().totalVideoFrames;
       if(video.readyState<2 || (count?count===videoCount:video.currentTime===time)){
         if(source==='camera'&&now-waited>400&&result?.ok){
-          tr.locked=true;result=null;feedback('delay');overlay();
+          // Cutting loses corner identity after a stall. Folding can resume
+          // from its calibrated reference but must gather fresh evidence.
+          if(folding)tr.stable=null;
+          else tr.locked=true;
+          result=null;feedback('delay');overlay();
         }
         return;
       }

@@ -73,11 +73,15 @@
       invalid:'请展开整张纸，用深色背景，再点一下纸面。',delay:'请检查摄像头，画面恢复后再试。',
       ready:step(tr.kind,tr.base?.w,tr.base?.h)+' 从圆点折向星星，沿虚线压平。',
       grip:'手挡住了一部分纸边，浅色虚线是估计位置。等纸面清楚后再核对。',
-      folding:'慢慢把纸折好，压平后移开小手。',checking:'让纸躺平，先别动，等我看一看。',
+      folding:'慢慢折，让两边碰一碰。',checking:'把纸面朝向镜头，让我看看纸边。',
       uncertain:reason==='orientation'?'请展开纸，转回刚才的方向。必要时重新取色。':
-        reason==='edges'?'把纸向中间移，让整张纸都入镜。':reason==='distance'?'把纸放回刚才的高度，再试一次。':'请移开手，把纸放平，让我看看。',
+        reason==='edges'?'把纸向中间移，让整张纸都入镜。':reason==='small'?'把纸拿近一点。':
+        reason==='distance'?'让纸离镜头和刚才差不多远。':reason==='rotation'?'慢一点转，让我看看四个角。':'捏住纸边，让我看看纸面。',
       matched:'外形对上了！展开这张纸，就能再试一次。',
-      mismatch:reason==='axis'?'试试另一个方向，按箭头重新折。':reason==='third'?'两边好像还没碰到。试着把纸边对齐。':'和示范比一比，把纸边对齐再试一次。'
+      mismatch:reason==='axis'?'试试另一个方向，按箭头重新折。':
+        reason==='third'?'还差一截，把这条边送到对面去。':
+        reason==='offset'?'两个角好像没碰齐。让角和角碰一碰。':
+        reason==='skew'?'纸边好像有点斜。两头的角都对齐，再压一压。':'和示范比一比，把纸边对齐再试一次。'
     }[state]||'点击展开的纸面，选取纸张颜色。';
     $('status').dataset.mode=state;
     $('status').className=['ready','matched'].includes(state)?'ok':'';

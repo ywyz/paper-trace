@@ -109,51 +109,119 @@
       return true;
     }
 
+    // Measure exposure on the previous sheet, not just its centroid. A fold
+    // can uncover the centroid, or put it under a thumb or crease shadow.
+    illumination(rgba,neutral) {
+      const {last,support,color:[R,G,B],w,h}=this;
+      if(!support||!last||last.clipped||last.area<this.initialArea*.22)return null;
+      const {x0,x1,y0,y1}=last;
+      const outside=[],inside=[];
+      const sample=(u,v,outer)=>{
+        const x=Math.floor(x0+u*(x1+1-x0)),y=Math.floor(y0+v*(y1+1-y0));
+        if(x<0||x>=w||y<0||y>=h||!outer&&!support[y*w+x])return;
+        const k=4*(y*w+x),r=rgba[k],g=rgba[k+1],b=rgba[k+2];
+        const l=(r+2*g+b)/4,dr=r-g-(R-G),db=b-g-(B-G);
+        if(outer){outside.push({l,dr,db});return;}
+        if(l<Math.max(110,(R+2*G+B)/8)||Math.max(r,g,b)-Math.min(r,g,b)>=45)return;
+        // Bound the white-balance correction against the original pick on
+        // every frame. Never bootstrap a new colour from a past correction.
+        if(Math.max(0,dr,db)-Math.min(0,dr,db)>(neutral?19:25)||
+            !neutral&&R<=B+6&&r-b>12)return;
+        if(outside.filter(p=>Math.abs(p.l-l)<15&&Math.abs(p.dr-dr)<7&&Math.abs(p.db-db)<7).length>7)return;
+        inside.push({l,dr,db});
+      };
+      for(let i=0;i<7;i++){
+        const t=(i+.5)/7;
+        for(const u of [-.12,1.12]){sample(t,u,true);sample(u,t,true);}
+      }
+      for(let i=0;i<7;i++)for(let j=0;j<7;j++)sample((i+.5)/7,(j+.5)/7,false);
+      if(inside.length<12||outside.length<10)return null;
+      const median=key=>inside.map(p=>p[key]).sort((a,b)=>a-b)[inside.length>>1];
+      const dr=neutral?median('dr'):0,db=neutral?median('db'):0;
+      const levels=inside.filter(p=>!neutral||Math.abs(p.dr-dr)<8&&Math.abs(p.db-db)<8)
+        .map(p=>p.l).sort((a,b)=>a-b);
+      if(levels.length<12)return null;
+      const light=this.light+.7*(levels[levels.length>>1]-this.light);
+      // Retain both modes when a broad cast shadow splits a full sheet.
+      // Only accept a local lighting range absent from its surroundings.
+      const q1=levels[levels.length>>2],q3=levels[levels.length-1-(levels.length>>2)];
+      if(q3-q1>q3*.38)return null;
+      const low=Math.min(light-35,q1-9),high=Math.max(light+35,q3+9);
+      const floor=Math.max(95,light*.60);
+      const near=outside.filter(p=>p.l>=floor&&p.l<=high&&
+        (!neutral||Math.max(0,p.dr-dr,p.db-db)-Math.min(0,p.dr-dr,p.db-db)<13));
+      if(near.filter(p=>p.l>=low).length>7)return null;
+      return {light,dr,db,low,high,floor:near.length>7?low:floor};
+    }
+
+    // Bit 0 means paper, bit 1 means a darker pixel of compatible chroma.
+    // A short dark run needs three strong neighbours at BOTH ends. Do not
+    // extrapolate through exterior edges or use a repaired run as a seed.
+    bridgeShadows() {
+      const {w,h,mask}=this;
+      const limit=Math.min(22,Math.round(.125*Math.sqrt(this.initialArea)));
+      function scan(start,n,step){
+        for(let i=3;i<n-3;i++){
+          if(!(mask[start+i*step]&2))continue;
+          const a=i;
+          while(i<n&&(mask[start+i*step]&2))i++;
+          if(i-a>limit||i>n-3)continue;
+          const l=start+(a-1)*step,r=start+i*step;
+          if(mask[l]===1&&mask[l-step]===1&&mask[l-2*step]===1&&
+             mask[r]===1&&mask[r+step]===1&&mask[r+2*step]===1)
+            for(let k=a;k<i;k++)mask[start+k*step]=3;
+        }
+      }
+      for(let y=0;y<h;y++)scan(y*w,w,1);
+      for(let x=0;x<w;x++)scan(x,h,w);
+    }
+
+    // Isolated colour noise can carve out an entire 11x11 opening. Repair
+    // only near misses flanked by paper on three sides. Bit 2 marks those candidates, so a repair cannot seed another repair.
+    patchSpeckles(){
+      const {w,h,mask}=this;
+      for(let y=1;y<h-1;y++)for(let p=y*w+1,end=(y+1)*w-1;p<end;p++){
+        if(mask[p]!==4)continue;
+        const sides=(mask[p-1]===1)+(mask[p+1]===1)+(mask[p-w]===1)+(mask[p+w]===1);
+        if(sides>=3)mask[p]=5;
+      }
+    }
+
     segment(rgba) {
       const [R,G,B]=this.color, peak=Math.max(R,G,B);
       if(this.pale){
-        // The background may also be nearly grey. Follow exposure at the
-        // last paper centre and retain a lower bound tied to calibration.
         const initial=(R+2*G+B)/4;
-        if(this.last){
-          const x=Math.floor(this.last.center[0]),y=Math.floor(this.last.center[1]);
-          const values=[];
-          for(let j=y-6;j<=y+6;j+=3)for(let i=x-6;i<=x+6;i+=3){
-            if(i<0||j<0||i>=this.w||j>=this.h)continue;
-            const k=4*(j*this.w+i);
-            const r=rgba[k],g=rgba[k+1],b=rgba[k+2];
-            if(Math.max(r,g,b)-Math.min(r,g,b)<45 && (R>B+6 || r-b<=12))
-              values.push((r+2*g+b)/4);
-          }
-          const mid=values.sort((a,b)=>a-b)[values.length>>1];
-          if(values.length>=13&&mid>=Math.max(110,initial*.50))this.light+=.7*(mid-this.light);
-        }
-        const low=Math.max(95,initial*.43,this.light-35),high=this.light+35;
-        const rg=(R-G)/peak,gb=(G-B)/peak;
-        // A nearly neutral, non-clipped sample carries little hue information.
-        // Bound the channel differences directly so a similarly bright but
-        // slightly tinted background cannot bridge the edge of the sheet.
         const neutral=peak<250 && peak-Math.min(R,G,B)<peak*.06;
+        const meter=this.illumination(rgba,neutral);
+        const low=Math.max(95,initial*.43,meter?.low??this.light-35),high=meter?.high??this.light+35;
+        const floor=Math.max(95,initial*.43,meter?.floor??low);
+        const red=R+(meter?.dr??0),blue=B+(meter?.db??0);
+        const rg=(R-G)/peak,gb=(G-B)/peak;
         const {mask}=this;
+        let shadows=false,noise=false;
         for(let p=0,j=0;p<mask.length;p++,j+=4){
           const r=rgba[j],g=rgba[j+1],b=rgba[j+2],m=Math.max(r,g,b);
           const light=r+2*g+b;
-          if(light<4*low||light>4*high){mask[p]=0;continue;}
+          if(light<4*floor||light>4*high){mask[p]=0;continue;}
           if(neutral){
-            const dr=r-R,dg=g-G,db=b-B;
-            mask[p]=Math.max(dr,dg,db)-Math.min(dr,dg,db)<13?1:0;
-            continue;
+            const dr=r-red,dg=g-G,db=b-blue;
+            const span=Math.max(dr,dg,db)-Math.min(dr,dg,db);
+            mask[p]=span<13?1:0;
+            if(span>=13&&span<22&&light>=4*low){mask[p]=4;noise=true;}
+          }else{
+            // Allow a neutral highlight. Reject most skin and warm backgrounds.
+            const x=r-g-rg*m,y=g-b-gb*m;
+            mask[p]=Math.min(r,g,b)>.80*m &&
+              (R>B+6 || r-b<=12) &&
+              Math.abs(x)<.09*m+4 && Math.abs(y)<.096*m+4 &&
+              Math.abs(x+y)<.142*m+4 ? 1 : 0;
           }
-          // Allow a neutral highlight. Limit the combined deviation so that
-          // warm fingers and most shaded backgrounds stay outside the mask.
-          const x=r-g-rg*m,y=g-b-gb*m;
-          mask[p]=Math.min(r,g,b)>.80*m &&
-            (R>B+6 || r-b<=12) &&
-            Math.abs(x)<.09*m+4 && Math.abs(y)<.096*m+4 &&
-            Math.abs(x+y)<.142*m+4 ? 1 : 0;
+          if(mask[p]&&light<4*low){mask[p]=2;shadows=true;}
         }
+        if(noise)this.patchSpeckles();
+        if(shadows)this.bridgeShadows();
         this.openMask();
-        return;
+        return meter?.light;
       }
       const X=R-0.5*(G+B), Y=(G-B)*0.8660254;
       const length=Math.hypot(X,Y), u=X/length, v=Y/length;
@@ -193,7 +261,7 @@
         for(let y=0;y<h;y++){
           let row=0;
           for(let x=0,k=(y+1)*step+1;x<w;x++,k++){
-            row+=mask[y*w+x];sums[k]=sums[k-step]+row;
+            row+=(mask[y*w+x]&1);sums[k]=sums[k-step]+row;
           }
         }
         for(let y=0;y<h;y++){
@@ -234,7 +302,11 @@
         const clipped=x0===0 || y0===0 || x1===w-1 || y1===h-1;
         // A fold can halve the area and move the centroid in a single step.
         // Rank by proximity rather than requiring the old centre to be inside.
-        const cost=last ? Math.hypot(center[0]-last.center[0],center[1]-last.center[1])/
+        const shift=last?Math.hypot(center[0]-last.center[0],center[1]-last.center[1]):0;
+        // A small, distant scrap must not take over the proximity anchor
+        // during a single missing frame. A nearby folded sheet still ranks.
+        if(area<this.initialArea*.22&&shift>Math.sqrt(this.initialArea)*.85)continue;
+        const cost=last ? shift/
           Math.sqrt(last.area)+0.55*Math.abs(Math.log(area/last.area)) : 0;
         if (cost<bestCost) {
           left.fill(w,y0,y1+1);
@@ -246,7 +318,7 @@
           }
           const poly=outline(left,right,y0,y1,area);
           if (poly.length>=3) {
-            best={poly,area,center,clipped};
+            best={poly,area,center,clipped,x0,x1,y0,y1};
             bestCost=cost;
           }
         }
@@ -258,13 +330,16 @@
 
     find(rgba,w,h,preview=false) {
       if (!this.color || w!==this.w || h!==this.h || rgba.length!==w*h*4) return null;
-      this.segment(rgba);
+      const light=this.segment(rgba);
       // Flood fill consumes the mask. Retain one working copy for testing
       // whether the middle is clear, shared with the optional debug view.
       this.support??=new Uint8Array(this.mask.length);
       this.support.set(this.mask);
       this.preview=preview?this.support:null;
-      return this.component();
+      const region=this.component();
+      // A failed measurement must not set the exposure for the next frame.
+      if(light!==undefined&&region&&!region.clipped&&region.area>=this.initialArea*.22)this.light=light;
+      return region;
     }
     clearMiddle(corners){
       const [a,b,,d]=corners;

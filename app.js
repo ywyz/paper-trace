@@ -64,7 +64,7 @@
     stats.events=[];stats.samples=[];stats.reasons={};stats.eventCount=0;
     stats.probes={};
     stats.startTime=null;stats.lastSample=-Infinity;stats.camera=null;stats.folding=folding;
-    stats.fold={kind:method,outcome:'search',framesByState:{},checks:[],checkCount:0,fraction:null,unknowns:0};
+    stats.fold={version:'phase2',kind:method,outcome:'search',framesByState:{},checks:[],checkCount:0,fraction:null,unknowns:0};
     started=false;refreshStats();
   }
   function percentile(list,p){
@@ -173,7 +173,7 @@
         if(state==='uncertain')f.unknowns++;
         if(state==='matched'||state==='mismatch'){
           f.checkCount++;
-          f.checks.push({state,reason:result.reason,frame:s.frames});
+          f.checks.push({state,reason:result.reason,frame:s.frames,ms:Math.round((time-s.startTime)*1000)});
           if(f.checks.length>500)f.checks.shift();
         }
       }
@@ -592,14 +592,20 @@
   function tick(now){
     requestAnimationFrame(tick);
     if(!playing||needsSeek||document.hidden||!available)return;
-    if(lastFrame!==-1 && now-lastFrame<31)return;
+    // The folding camera is already limited to 30 fps. Check its frame
+    // counter every display tick so small scheduling shifts don't skip a frame.
+    if(lastFrame!==-1&&now-lastFrame<31&&!(folding&&source==='camera'))return;
     if(source==='demo'){
       time=Math.min(total,(now-clock)/1000);time=Math.max(0,time);
     }else{
       const count=video.getVideoPlaybackQuality?.().totalVideoFrames;
       if(video.readyState<2 || (count?count===videoCount:video.currentTime===time)){
         if(source==='camera'&&now-waited>400&&result?.ok){
-          tr.locked=true;result=null;feedback('delay');overlay();
+          // Cutting loses corner identity after a stall. Folding can resume
+          // from its calibrated reference but must gather fresh evidence.
+          if(folding)tr.stable=null;
+          else tr.locked=true;
+          result=null;feedback('delay');overlay();
         }
         return;
       }

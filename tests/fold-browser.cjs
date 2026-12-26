@@ -63,14 +63,21 @@ async function run(){
       return JSON.parse(raw);
     }
     async function checkReport(kind,label){
-      assert.equal(await mode(),'matched',label+' final state');
       const data=await exportJSON();
+      if(data.fold.outcome!=='matched'){
+        const {events,samples}=data.diagnostics;
+        console.error(label,JSON.stringify({metrics:data.metrics,fold:data.fold,
+          events:events.slice(-8),last:samples.slice(-6).map(s=>[s.ms,s.reason,s.evidence,s.comparison])}));
+      }
+      assert.equal(await mode(),'matched',label+' final state');
       assert.equal(data.fold.kind,kind);
       assert.equal(data.fold.outcome,'matched');
       assert.equal(data.fold.checkCount,data.fold.checks.length);
       assert.equal(data.fold.occlusionPercent,null,'Folding away paper is not hand occlusion');
       const matched=data.diagnostics.samples.filter(s=>s.state==='matched');
       assert(matched.length && matched.every(s=>s.occlusionPercent===null));
+      assert(matched.every(s=>!s.axisConflict&&s.evidence?.reason==='match'&&
+        s.evidence.hits>=7&&s.evidence.hits>=.8*s.evidence.frames&&s.evidence.spanMs>=670));
       console.log(label,JSON.stringify(data.fold),JSON.stringify(data.metrics));
       return data;
     }
@@ -228,6 +235,11 @@ async function run(){
     assert(await page.isVisible('#lastVerdict'));
     await showFold('ready');
     assert(await page.isHidden('#lastVerdict'));
+    for(const [reason,word] of [['axis','方向'],['third','还差'],['offset','两个角'],['skew','斜']]){
+      await page.evaluate(reason=>window.FoldUI.show({kind:'lr',base:{w:164,h:112}},
+        {state:'mismatch',reason},'mismatch','camera'),reason);
+      assert((await page.textContent('#prompt')).includes(word));
+    }
 
     // A checked folding preference must have no effect on the cutting camera.
     await page.reload();

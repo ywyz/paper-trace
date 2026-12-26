@@ -51,6 +51,10 @@ function run(kind,error) {
   if (error==='gone') assert(bad.every(r=>r.state==='uncertain'&&!r.corners),'guide during loss');
   if (['quarter','misaligned','wrong-axis'].includes(error)) assert.equal(bad.at(-1).state,'mismatch');
   if (error==='wrong-axis') assert.equal(bad.at(-1).reason,'axis','wrong-axis feedback');
+  if (error==='skew'||error==='misaligned') {
+    assert.equal(bad.at(-1).state,'mismatch');
+    assert.equal(bad.at(-1).reason,error==='skew'?'skew':'offset');
+  }
   assert(hold(flat,5).every(r=>r.state==='ready'),'return without re-picking');
   const good = hold(image(kind,'correct'),24);
   assert(good.slice(-4).every(r=>r.state==='matched'),'correct fold after return');
