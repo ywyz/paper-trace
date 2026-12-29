@@ -40,6 +40,7 @@
     return true;
   }
   $('speak').onchange=()=>{
+    if($('craneMode').getAttribute('aria-pressed')==='true')return;
     if(!$('speak').checked){speechOff();return;}
     if(!say('跟着箭头折一折。')){
       $('speak').checked=false;

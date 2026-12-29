@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="426" viewBox="0 0 1200 426" role="img" aria-labelledby="ttl desc">
+  <title id="ttl">从双正方形到鸟形底的局部几何</title>
+  <desc id="desc">四图同一比例。下角两侧斜痕与两肩横痕界定花瓣，近层翻起后尖端高于原顶。第一面背后仍有宽角，第二面压好才能看到完整长菱形。</desc>
+  <style>
+    text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#173f42;text-anchor:middle;font-size:17px}
+    .title{font-weight:700;font-size:20px}
+    .note{font-size:16px;fill:#405e60}
+    .paper{fill:#f9d8d8;stroke:#8f424b;stroke-width:2;stroke-linejoin:round}
+    .old{fill:#dce9e7;stroke:#638d89;stroke-width:2}
+    .line{fill:none;stroke:#3367a2;stroke-width:2.4;stroke-dasharray:7 5}
+    .base{fill:none;stroke:#809f9c;stroke-width:1.5;stroke-dasharray:3 5}
+    .mark{fill:#075c56;stroke:white;stroke-width:1.5}
+    .path{fill:none;stroke:#be4e1c;stroke-width:2.6}
+  </style>
+  <rect width="1200" height="426" rx="20" fill="#f7faf9"/>
+  <path d="M300 22V402 M600 22V402 M900 22V402" stroke="#ccdddb" stroke-width="1.6"/>
+  <g transform="translate(150 0)">
+    <text y="35" class="title">12　先找开口</text>
+    <path class="old" d="M0 153L90 243 0 333 -90 243Z"/>
+    <path class="paper" d="M0 142L90 232 0 322 -90 232Z"/>
+    <path class="base" d="M0 142V322"/>
+    <text y="130">T</text><text x="-111" y="238">L</text><text x="111" y="238">R</text>
+    <text x="22" y="341">B</text>
+    <circle class="mark" cy="142" r="5"/><circle class="mark" cy="322" r="5"/>
+    <text y="373">封顶 T 是原纸中心</text><text y="400" class="note">四个旧角在下端 B 相遇</text>
+  </g>
+  <g transform="translate(450 0)">
+    <text y="35" class="title">13–16　压痕后还原</text>
+    <path class="paper" d="M0 142L90 232 0 322 -90 232Z"/>
+    <path d="M-52.72 194.72H52.72L0 322Z" fill="#fff4e9"/>
+    <path class="line" d="M0 322L-52.72 194.72H52.72L0 322"/>
+    <path class="base" d="M0 142V322"/>
+    <path class="path" d="M-90 232Q-70 174 -6 194 M90 232Q70 174 6 194"/>
+    <path fill="#be4e1c" d="M-4 195l-13 -9 -2 11Z M4 195l13 -9 2 11Z"/>
+    <circle class="mark" cx="-52.72" cy="194.72" r="5"/><circle class="mark" cx="52.72" cy="194.72" r="5"/>
+    <text x="-73" y="181">P</text><text x="73" y="181">Q</text><text y="130">T</text><text y="346">B</text>
+    <text y="373">BP、BQ 是两条斜痕</text><text y="400" class="note">帽尖沿 PQ 折下再打开</text>
+  </g>
+  <g transform="translate(750 0)">
+    <text y="35" class="title">17–18　只提近层</text>
+    <path class="old" d="M0 142L90 232 0 322 -90 232Z"/>
+    <path class="paper" d="M0 67.44L52.72 194.72 0 322 -52.72 194.72Z"/>
+    <path class="line" d="M-52.72 194.72H52.72"/>
+    <path class="base" d="M0 67.44V322 M-34 142H34"/>
+    <path class="path" d="M-4 322C-167 304 -157 100 -14 70"/>
+    <path fill="#be4e1c" d="M-7 68l-17 -2 4 12Z"/>
+    <text x="18" y="77">U</text><text x="60" y="148">旧 T</text><text y="346">B</text>
+    <text x="-67" y="191">P</text><text x="67" y="191">Q</text>
+    <text y="373">新长尖 U 越过旧顶</text><text y="400" class="note">绿色部分仍是背面的短片</text>
+  </g>
+  <g transform="translate(1050 0)">
+    <text y="35" class="title">24　两面都压平</text>
+    <path class="paper" d="M0 67.44L52.72 194.72 0 322 -52.72 194.72Z"/>
+    <path d="M0 68V195 M0 195L-2 317 M0 195L2 317" fill="none" stroke="#8f424b" stroke-width="2"/>
+    <path class="line" d="M-52.72 194.72H52.72"/>
+    <circle class="mark" cx="-52.72" cy="194.72" r="5"/><circle class="mark" cx="52.72" cy="194.72" r="5"/>
+    <text x="-69" y="200">P</text><text x="69" y="200">Q</text>
+    <text x="18" y="77">U</text><text y="346">B</text>
+    <text x="-86" y="123" class="note">宽翼</text><path class="base" d="M-63 119H-16"/>
+    <text x="84" y="281" class="note">两腿</text><path class="base" d="M6 276H60"/>
+    <text y="373">下端两尖可独立拨动</text><text y="400" class="note">分缝仅作示意，实物可能重合</text>
+  </g>
+</svg>

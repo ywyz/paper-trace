@@ -32,6 +32,17 @@
   function geometry(tr,result){
     const {rect,region,base,stable}=tr;
     const corners=result.corners?.map(point)??null;
+    if(tr.kind==='crane'){
+      const votes=tr.samples,first=votes[0];
+      return {
+        step:tr.step,shape:result.shape??null,retained:result.retained??null,
+        estimated:!!result.estimated,ambiguous:!!result.ambiguous,
+        motionFrames:tr.motion?.count??0,visiblePx:region?.area??0,
+        evidence:first?{hits:votes.length,frames:votes.length,spanMs:Math.round(votes.at(-1).time-first.time)}:null,
+        outline:result.outline?.map(point)??null,corners,
+        crease:corners&&tr.axis?tr.axis.map(i=>corners[i]):null
+      };
+    }
     const crease=corners?FoldVision.template(tr.kind,base.w,base.h).crease
       .map(uv=>point(PaperVision.project(result.corners,...uv))):null;
     return {
@@ -85,10 +96,18 @@
       c.fillStyle='#183d35';c.fillText(String(i+1),x,y);
     });
     $('debugState').textContent=label({state:result.state||result.reason,reason:result.detail||result.reason});
-    $('debugNumbers').textContent=[
+    const shapeNames={square:'方纸',triangle:'三角',partial:'过渡',unknown:'待定'};
+    const summary=tr.kind==='crane'?[
+      '步骤 0'+g.step+' · '+(shapeNames[g.shape]||'取色')+' · 可见色块 '+g.visiblePx+' px²',
+      '保留角 '+('TRBL'[g.retained]||'—')+' · 过渡 '+g.motionFrames+' 帧'+(g.ambiguous?' · 方向待定':''),
+      result.state?result.reason:'等待纸面定位'
+    ]:[
       '角度 '+(g.angleDeg??'—')+'° · 宽高比 '+(g.aspect??'—'),
       '初始矩形 '+(g.initialPx??'—')+' · 可见色块 '+g.visiblePx+' px²',
       '预计整纸 '+(g.projectedPx??'—')+' px² · 疑似遮挡 '+(g.occlusionPercent??'—')+'%',
+    ];
+    $('debugNumbers').textContent=[
+      ...summary,
       g.evidence?'本轮核对 '+g.evidence.hits+'/'+g.evidence.frames+' 帧 · '+g.evidence.spanMs+' ms':'等待可核对的轮廓',
       '视频 '+(measured.videoFps??'—')+' · 识别 '+(measured.updatesPerSecond??'—')+' 帧/秒',
       '本帧 '+(measured.lastMs??'—')+' · P95 '+(measured.p95AlgorithmMs??'—')+' ms · 定位中断 '+stats.breaks+' 次'

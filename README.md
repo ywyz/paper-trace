@@ -1,12 +1,30 @@
-# 纸上奇遇 · 长方形折纸与剪纸验证
+# 纸上奇遇 · 千纸鹤、长方形折纸与剪纸验证
 
 [打开单文件验证页](paper-trace.html)　|　[分文件开发版](index.html)
 
-**第二阶段复测版**　[优化报告和复测清单](docs/folding-optimization-phase2.md)记录了新增合成样本、原版对照与浏览器测试。历史上的 49 轮实物记录保留在[笔记本真机测试](docs/laptop-real-device-test.md)。本版尚待实物复测，真实识别率未知。
+**第三阶段第一轮**　新增[千纸鹤 00–04](docs/crane-round1.md)，可跟着画面完成两次对角折叠和展开。默认仍进入长方形折纸。千纸鹤尚待实物复测，真实识别率未知。
+
+[第二阶段优化报告和复测清单](docs/folding-optimization-phase2.md)记录了长方形折纸的合成样本、原版对照与浏览器测试。历史上的 49 轮实物记录保留在[笔记本真机测试](docs/laptop-real-device-test.md)。
 
 把 `paper-trace.html` 复制到核显电脑，用 Chrome 或 Edge 直接打开即可。无需安装、网络、模型或标记纸。页面仅在点击“开启摄像头”后请求视频权限，不请求麦克风。没有摄像头也可播放合成样片或导入本地视频。切到后台会关闭摄像头，关闭后仍可导出本次数值。
 
-## 先用粉红或米黄长方形纸试折
+## 笔记本实测
+
+先看[实物测试清单](docs/crane-device-checklist.md)，其中有逐轮编号、手上动作、判定依据与纸质记录表。另附[逐步核对与双浏览器复测](docs/crane-review.md)和[给笔记本 Codex 的接手提示词](docs/crane-laptop-handoff.md)。
+
+- 进入“千纸鹤”，**开启摄像头后**再在画面下方的“逐步核对”填写轮次、纸色、测试场景。样片、本地视频和相机分开记录。每轮关相机后可补录，切后台也会停机。开关镜像或在相机中“从头开始”会结束本轮并回到 00。
+- 每一步分别记录程序判断、推进来源、实际操作和问题。按程序做出判断时的实物填写，暂时不能确定就选“无法确认”。填写记录不会换步。“教师确认”会换步，保留程序自己的判断。
+- “本轮 JSON”保存所选记录，“汇总 CSV”包括本页保留的千纸鹤相机轮次与当前轮。原“本次检测”仍导出当前输入。下方“折纸调试”可合并导出最近 20 轮已结束的折纸相机记录。**刷新或关闭页面前请导出**，在本地保存，勿提交实测原始数据。
+
+## 千纸鹤第一课
+
+1. 选顶部“千纸鹤”，按播放键看完整样片。也可换成米黄纸。示范按自己的时间播放，教学进度由识别结果或教师确认推动。拖动播放条会重新开始观察。
+2. 实测用**正反两面同色**的粉红或米黄正方形纸，选背景干净、光照均匀的位置。尽量正对镜头，展开摆成菱形，纸高约占画面三分之二。点击纸心取色，或打开相机居中自动取色。
+3. 00 等四角稳定。01 橙点向星星折，压平并露出三角形，稍停约一秒半。02 捏最上层打开。03 换另一对角。04 再打开。让镜头连续看见动作，箭头会跟着纸转。最后摸摸两条折痕是否在纸心相交。
+4. 看不清时先露出纸边。方向丢失时，点“重新定位”，展开、摆正、重新取色。第二次折之前将第一条折痕摆成上下方向。教师可确认当前一步，或按“上一步”撤销最近的确认。换纸请“从头开始”。
+5. 相机只核对可见变化。竖起未压实的纸也可能呈现完整三角形。请老师先看实物，再决定是否继续。可在“折纸调试”查看几何信息，导出 JSON 中的 `fold.lesson.history` 区分识别与教师确认。
+
+## 用粉红或米黄长方形纸试折
 
 默认进入“折纸验证”。不需要剪刀、特殊纸张或标记。点播放看样片。可选两种纸色、正确动作、只折三分之一和遮挡后移开。选择短边斜折时只提供正确动作和遮挡样片。
 
@@ -78,6 +96,10 @@
 
 ```powershell
 node make-portable.cjs
+node tests/crane.cjs
+node tests/crane-trial.cjs
+$env:CHANNEL = 'chrome'
+node tests/crane-browser.cjs paper-trace.html
 node tests/fold.cjs
 node tests/fold-rotation.cjs
 node tests/fold-pale.cjs
@@ -94,6 +116,7 @@ node tests/fold-soak.cjs paper-trace.html
 node tests/stress.cjs
 node tests/browser.cjs paper-trace.html
 $env:CHANNEL = 'msedge'
+node tests/crane-browser.cjs paper-trace.html
 node tests/fold-browser.cjs paper-trace.html
 node tests/browser.cjs paper-trace.html
 node tests/fold-soak.cjs paper-trace.html

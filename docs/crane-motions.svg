@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="390" viewBox="0 0 1200 390" role="img" aria-labelledby="t d">
+  <title id="t">平转、整件翻身与只翻一页的区别</title>
+  <desc id="d">三幅动作前后图。橙圆是同一个活动点，蓝虚线是轴。平转时同面保持，整翻时整件换面，翻页时右侧露出原底页。</desc>
+  <style>
+    text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:18px;text-anchor:middle;fill:#113e41}
+    .head{font-weight:700;font-size:23px}
+    .tip{font-size:17px;fill:#406462}
+    .top{fill:#f9ced2;stroke:#91464d;stroke-width:2}
+    .back{fill:#fff5dc;stroke:#9d7730;stroke-width:2}
+    .stay{fill:#c5e4db;stroke:#14685c;stroke-width:2}
+    .motion{stroke:#b44720;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+    .dot{fill:#da5320;stroke:white;stroke-width:2}
+    .axis{fill:none;stroke:#24629c;stroke-width:2.5;stroke-dasharray:6 4}
+    .pointer{stroke:#154541;stroke-width:2.5;stroke-linecap:round;fill:none}
+  </style>
+  <rect width="1200" height="390" rx="18" fill="#f5faf8"/>
+  <path d="M400 24V324M800 24V324M32 335H1168" stroke="#c5d9d4" stroke-width="1.5"/>
+  <g transform="translate(200 0)">
+    <text class="head" y="44">平转</text><text class="tip" y="77">纸面朝着你，在桌上转</text>
+    <g transform="translate(-91 179)">
+      <rect class="top" x="-49" y="-49" width="98" height="98"/>
+      <path class="pointer" d="M0 18V-18M-8 -10L0 -18 8 -10"/>
+      <circle class="dot" cx="49" cy="0" r="7"/>
+    </g>
+    <path class="motion" d="M-23 185Q-2 134 14 172 M3 166L14 172 16 159"/>
+    <g transform="translate(99 179) rotate(45)">
+      <rect class="top" x="-49" y="-49" width="98" height="98"/>
+      <path class="pointer" d="M0 18V-18M-8 -10L0 -18 8 -10"/>
+      <circle class="dot" cx="49" cy="0" r="7"/>
+    </g>
+    <text y="281">同一面，所有边一起转</text><text y="312" class="tip">动作 10　从边朝下到角朝下</text>
+  </g>
+  <g transform="translate(600 0)">
+    <text class="head" y="44">整件翻身</text><text class="tip" y="77">把整张纸立起来，换到背面</text>
+    <rect class="top" x="-147" y="130" width="98" height="98"/>
+    <rect class="back" x="49" y="130" width="98" height="98"/>
+    <text x="-98" y="186">正面</text><text x="98" y="186">背面</text>
+    <circle class="dot" cx="-49" cy="179" r="7"/><circle class="dot" cx="49" cy="179" r="7"/>
+    <path class="axis" d="M0 108V250"/>
+    <path class="motion" d="M-20 166C38 140 41 203 -21 188M-12 181L-21 188 -14 199"/>
+    <text y="281">换面，原来的右边到了左边</text><text y="312" class="tip">动作 05a、19、27、31、34、37</text>
+  </g>
+  <g transform="translate(1000 0)">
+    <text class="head" y="44">只翻一页</text><text class="tip" y="77">按住书脊，让身边那页翻过去</text>
+    <rect class="stay" x="-171" y="127" width="142" height="104" rx="3"/>
+    <rect class="stay" x="29" y="127" width="142" height="104" rx="3"/>
+    <path class="top" d="M-100 127L-39 118V222L-100 231Z"/>
+    <path class="back" d="M100 127L39 118V222L100 231Z"/>
+    <path class="axis" d="M-100 107V250 M100 107V250"/>
+    <text x="-136" y="185">底页</text><text x="136" y="185">底页</text>
+    <circle class="dot" cx="-39" cy="170" r="7"/><circle class="dot" cx="39" cy="170" r="7"/>
+    <path class="motion" d="M-39 161Q-100 72 -161 164 M-162 151L-161 164 -148 161"/>
+    <path class="pointer" d="M-18 183H18M10 176L18 183 10 190"/>
+    <text y="281">底页不动，右边露出下层</text><text y="312" class="tip">动作 30、32、36、38</text>
+  </g>
+  <circle class="dot" cx="126" cy="362" r="7"/>
+  <text x="231" y="369" class="tip">跟着同一个点看</text>
+  <path class="axis" d="M370 362H410"/>
+  <text x="464" y="369" class="tip">转动轴</text>
+  <text x="828" y="369" class="tip">颜色用于区分示范纸层，同色实物翻身后也可能看起来一样。</text>
+</svg>

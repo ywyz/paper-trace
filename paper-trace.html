@@ -168,6 +168,95 @@ dialog p{color:#425455}
   #quality{padding-top:9px}
 }
 
+/* Crane lesson, including the compact cue that stays visible in fullscreen. */
+#craneMode svg{width:22px;height:22px}
+#craneSteps{display:flex;gap:5px;margin:13px 0 10px;font-size:12px;color:#647774}
+#craneSteps span{flex:1;text-align:center;white-space:nowrap;border-top:4px solid #e5ebe9;padding-top:5px}
+#craneSteps .done{border-color:#6cbda8;color:#225746}
+#craneSteps [aria-current]{color:#a54412;border-color:#f08149;font-weight:700}
+.craneTask{display:flex;gap:14px;align-items:center;padding:14px;border-radius:13px;background:#ecf7f3}
+#craneGoal{width:27%;height:auto;filter:drop-shadow(0 3px 2px #3449421c)}
+#craneGoalLabel{font-size:13px;color:#347062}
+#craneInstruction{font-size:clamp(16px,1.33vw,19px);line-height:1.4;margin-top:3px;text-wrap:balance}
+.craneMonitor{display:flex;align-items:center;gap:12px;justify-content:space-between;font-size:13px;color:#486864;min-height:37px}
+#craneProgress{border:none;width:24%;height:6px;border-radius:4px;overflow:hidden;accent-color:#13836b;background:#e2ebe8}
+#craneProgress::-webkit-progress-bar{background:#e2ebe8}
+#craneProgress::-webkit-progress-value{background:#13836b}
+.craneControls{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px}
+.craneControls button{min-height:38px;padding:0 6px}
+.craneControls .plain{min-height:28px}
+#craneCue{position:absolute;left:16px;bottom:16px;background:#0d2429db;border:1px solid #ffffff3d;color:white;border-radius:9px;pointer-events:none;padding:7px 12px;font-weight:600;font-size:clamp(14px,1.15vw,21px)}
+.craneLesson .workspace{align-items:start}
+.craneLesson .sample{margin:6px 0 12px;padding:8px 12px}
+.craneLesson #prompt{bottom:58px}
+.craneLesson #tip{text-wrap:pretty}
+@media(min-width:931px) and (max-height:820px){
+  .craneTask{padding:10px}
+  #craneGoal{width:22%}
+  #craneSteps{margin:8px 0}
+  .craneLesson .sample{margin:4px 0 9px}
+}
+@media(max-width:800px){
+  .modes button{padding:0 8px;gap:5px}
+  .tools{gap:10px}
+}
+@media(max-width:680px){
+  #craneCue{left:8px;bottom:8px;font-size:12px;padding:4px 7px}
+  .craneLesson #prompt{bottom:40px}
+  .modes{justify-content:space-between}
+  .modes button{font-size:13px;flex:1;padding:0 6px;gap:4px}
+  .modes .icon,#craneMode svg{width:16px;height:16px}
+}
+@media(max-width:370px){
+  .modes button{font-size:12px;padding:0 4px}
+  #craneSteps{gap:3px}
+}
+
+/* Operator review stays outside the camera controls and the fullscreen stage. */
+#trialPanel{margin-top:16px;padding:20px 22px;font-size:14px}
+.trialHeader,.trialExports{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.trialHeader{margin-bottom:6px}
+#trialSource,#trialCount,#trialPanel p{font-size:13px}
+#trialSource{color:var(--teal);background:var(--tint);padding:4px 9px;border-radius:7px}
+#trialCount{margin-left:auto;color:var(--soft);font-variant-numeric:tabular-nums}
+.trialMeta{display:grid;grid-template-columns:minmax(0,2fr) 90px 1fr 1.3fr;gap:14px;margin:16px 0}
+.trialMeta label{display:grid;gap:5px;font-size:13px;color:#486864;min-width:0}
+#trialPanel :is(select,input){font:inherit;color:#1b3332;background:white;border:1px solid #cbd9d4;border-radius:8px;width:100%;min-width:0;padding:0 8px;min-height:37px}
+#trialPanel select{cursor:pointer}
+#trialPanel select:focus-visible{outline:3px solid #5bbdae;outline-offset:2px}
+#trialPanel table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;font-size:13px}
+#trialPanel thead{background:#f3f7f5;color:#46625e}
+#trialPanel thead th{width:16%}
+#trialPanel thead th:nth-child(2){width:28%}
+#trialPanel thead th:nth-child(3),#trialPanel thead th:last-child{width:12%}
+#trialPanel th,#trialPanel td{padding:9px 8px;text-align:left;overflow-wrap:anywhere}
+#trialPanel th{font-weight:600}
+#trialPanel tbody tr{border-bottom:1px solid var(--border)}
+#trialPanel small{display:block;font-size:12px;font-weight:400;color:#607471;line-height:1.5;margin-top:2px}
+#trialPanel small:empty{display:none}
+#trialPanel [data-active=false]{background:#f7f8f8}
+#trialPanel [data-active=false] th small{color:#855122}
+.trialComparison{display:inline-block;padding:4px 8px;border-radius:7px;background:#f0f3f2;color:#4d6260}
+:is([data-comparison=match],[data-comparison=reject]) .trialComparison{background:var(--tint);color:#075c4a}
+:is([data-comparison=falsePass],[data-comparison=miss]) .trialComparison{background:#ffebda;color:#963908;font-weight:600}
+.trialExports{margin-top:16px}
+.trialExports p{flex:1 1 280px}
+.trialExports button{padding:0 12px;min-height:38px}
+@media(max-width:800px){
+  #trialPanel{padding:16px}
+  .trialMeta{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .trialMeta label:first-child,.trialMeta label:last-child{grid-column:1/-1}
+  #trialPanel table,#trialPanel tbody{display:block}
+  #trialPanel thead{display:none}
+  #trialPanel tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 2px}
+  #trialPanel tbody tr:first-child{border-top:1px solid var(--border)}
+  #trialPanel th,#trialPanel td{min-width:0;padding:0}
+  #trialPanel td[data-title]:before{content:attr(data-title);color:#607471;display:block;font-size:12px;margin-bottom:4px}
+  #trialPanel td:last-child{grid-column:2;grid-row:1;text-align:right}
+  .trialExports p{flex-basis:100%}
+  .trialExports button{flex:1;padding:0 4px;font-size:13px;gap:4px}
+}
+
 </style>
 </head>
 <body>
@@ -178,6 +267,9 @@ dialog p{color:#425455}
   </div>
   <nav class="modes" aria-label="实验模式">
     <button class="plain" id="foldMode" aria-pressed="true"><i data-icon="fold"></i>折纸验证</button>
+    <button class="plain" id="craneMode" aria-pressed="false">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m1 4 9 8 6-7 6 3-5-1-3 8-4 4-4-5Z" fill="currentColor" opacity=".9"/><path d="m9 16 2-7 12 4-9 2Z" stroke="currentColor" fill="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>千纸鹤
+    </button>
     <button class="plain" id="cutMode" aria-pressed="false"><i data-icon="cut"></i>剪纸验证</button>
   </nav>
   <div class="tools">
@@ -225,6 +317,7 @@ dialog p{color:#425455}
           <canvas id="overlay" width="1280" height="720" aria-label="剪线与纸张定位，取色时点击彩纸，定位后可拖动端点"></canvas>
           <div id="aim" hidden></div>
           <span class="sourceLabel" id="sourceLabel">合成样片</span>
+          <span id="craneCue" hidden></span>
           <span id="status" role="status"></span>
           <span id="lastVerdict" hidden aria-live="polite"></span>
           <div id="prompt" hidden></div>
@@ -252,6 +345,32 @@ dialog p{color:#425455}
           </div>
           <div class="expect"><svg id="preview" viewBox="0 0 120 88" aria-label="折后外形预览" role="img"></svg><div><h3 id="goal">折后外形</h3><p id="step"></p></div></div>
         </div>
+        <div id="craneOptions" hidden>
+          <div id="craneSteps" role="list" aria-label="千纸鹤前四步">
+            <span role="listitem">00 摆纸</span><span role="listitem">01 对折</span><span role="listitem">02 打开</span><span role="listitem">03 对折</span><span role="listitem">04 打开</span>
+          </div>
+          <div class="craneTask">
+            <svg id="craneGoal" viewBox="0 0 96 96" role="img" aria-label="目标纸形">
+              <path d="M48 5 91 48 48 91 5 48Z" fill="none" stroke="#749e99" stroke-width="2" stroke-dasharray="4 4"/>
+              <path id="craneShape" fill="#f6a4c5" stroke="#614c4c" stroke-width="1.5" stroke-linejoin="round"/>
+              <path id="craneAxis" fill="none" stroke="#234f87" stroke-width="2.5" stroke-dasharray="5 4"/>
+            </svg>
+            <div>
+              <span id="craneGoalLabel"></span>
+              <h3 id="craneInstruction" aria-live="polite"></h3>
+            </div>
+          </div>
+          <div class="craneMonitor">
+            <span id="craneObservation"></span>
+            <progress id="craneProgress" max="1" value="0" aria-label="当前动作的稳定观察进度"></progress>
+          </div>
+          <div class="craneControls">
+            <button id="cranePrev"><i data-icon="undo"></i>上一步</button>
+            <button class="primary" id="craneConfirm" title="老师核对实物后，手动确认当前一步">教师确认</button>
+            <button class="plain link" id="craneRestart">从头开始</button>
+            <button class="plain link" id="craneOrient" title="将纸展开，回到本次对角折的起点并重新取色">重新定位</button>
+          </div>
+        </div>
         <div class="row sample"><span><b id="swatch"></b><span id="color">未取色</span></span><span id="res">480 × 270</span></div>
         <div id="cutOptions" hidden>
         <div class="row"><h3>剪线位置</h3><button id="turn" class="plain link" title="剪线在纸面上顺时针旋转 90 度"><i data-icon="rotate"></i>换个方向</button></div>
@@ -277,6 +396,61 @@ dialog p{color:#425455}
       </section>
     </aside>
   </div>
+  <section class="panel" id="trialPanel" aria-labelledby="trialTitle" hidden>
+    <div class="trialHeader">
+      <h2 id="trialTitle">逐步核对</h2>
+      <span id="trialSource"></span>
+      <span id="trialCount" role="status"></span>
+    </div>
+    <p>请按实物填写。可在关闭摄像头后补录或修改，不会改变教学进度。刷新或关闭页面前请导出。</p>
+    <div class="trialMeta">
+      <label>选择记录<select id="trialSelect"></select></label>
+      <label>轮次<input id="trialRound" type="number" min="1" max="99" step="1" required></label>
+      <label>纸色<select id="trialPaper">
+        <option value="unknown">未选</option><option value="pink">粉红</option>
+        <option value="cream">米黄</option><option value="other">其他</option>
+      </select></label>
+      <label>测试场景<select id="trialScenario">
+        <option value="normal">正常试折</option><option value="tracking">只追踪不折</option>
+        <option value="axis">错轴或重折</option><option value="reverse">折反方向</option>
+        <option value="partial">只折一部分</option><option value="cover">手部遮挡</option>
+        <option value="loss">出画或完全遮挡</option><option value="hover">竖起悬停</option>
+        <option value="fast">快速连续折</option><option value="still">静止不动</option>
+        <option value="other">其他</option>
+      </select></label>
+    </div>
+    <table aria-label="千纸鹤程序判断与实际操作对照">
+      <thead><tr>
+        <th scope="col">步骤与尝试</th><th scope="col">程序判断</th><th scope="col">进度来源</th>
+        <th scope="col">实际操作</th><th scope="col">问题（选填）</th><th scope="col">核对结果</th>
+      </tr></thead>
+      <tbody id="trialRows"></tbody>
+    </table>
+    <div class="trialExports">
+      <p>JSON 导出所选记录的完整数据。CSV 汇总本页保留的千纸鹤相机记录和当前轮次。</p>
+      <button id="trialJSON"><i data-icon="download"></i>本轮 JSON</button>
+      <button id="trialCSV" class="primary"><i data-icon="download"></i>汇总 CSV</button>
+    </div>
+  </section>
+  <template id="trialRow">
+    <tr>
+      <th scope="row"><strong></strong><small></small></th>
+      <td data-title="程序判断"><span></span><small></small></td>
+      <td data-title="进度来源"></td>
+      <td data-title="实际操作"><select data-field="actual">
+        <option value="unrated">待记录</option><option value="correct">正确完成</option>
+        <option value="incorrect">操作有误</option><option value="notDone">没有操作</option>
+        <option value="unsure">无法确认</option>
+      </select></td>
+      <td data-title="问题（选填）"><select data-field="issue">
+        <option value="none">无</option><option value="drift">箭头偏移</option>
+        <option value="hidden">引导消失</option><option value="occlusion">手部遮挡</option>
+        <option value="early">过早推进</option><option value="late">反应慢</option>
+        <option value="lost">失去定位</option><option value="other">其他</option>
+      </select></td>
+      <td><span class="trialComparison"></span></td>
+    </tr>
+  </template>
   <details id="foldDebug" class="panel">
     <summary>折纸调试 · 仅本机显示</summary>
     <div class="debugGrid">
@@ -300,6 +474,14 @@ dialog p{color:#425455}
       <li><strong>沿虚线折，露出纸面</strong><p>捏住纸边，让镜头看清折好的样子。可以轻轻移动，展开后可再试。</p></li>
     </ol>
   </section>
+  <section class="guide panel" id="craneGuide" hidden>
+    <h2>先给千纸鹤折出两条交叉的线</h2>
+    <ol>
+      <li><strong>方纸摆成小钻石</strong><p>用正反两面同色的方纸，四个尖都入镜。点纸心取色，或打开居中自动取色。</p></li>
+      <li><strong>圆点去找星星</strong><p>沿蓝色虚线对折。露出三角形，等提示再打开。换另外两个尖尖，再来一次。</p></li>
+      <li><strong>一起找交叉点</strong><p>镜头观察纸形变化。请老师摸摸折痕，看看两条线是否在纸心相交。</p></li>
+    </ol>
+  </section>
   <section class="guide panel" id="cutGuide" hidden>
     <h2>用自己的彩纸试试</h2>
     <ol>
@@ -321,6 +503,19 @@ dialog p{color:#425455}
     <h3>结果怎么看</h3>
     <p>浅色折线表示根据可见纸边估算的位置。遮挡太多时会隐藏引导。折好后可以捏住纸边，朝镜头展示约一秒。“外形相符”只代表可见轮廓和尺寸接近目标。单个镜头无法证明折痕压实、夹层对齐或哪一面朝上。</p>
     <p>比例来自画面面积估算，无法判断的次数按进入该状态计。语音仅使用设备上的中文语音。画面在本机处理，导出只含检测数据，不含图像和音频。</p>
+  </div>
+  <div id="craneHelp" hidden>
+    <h3>从一张方纸开始</h3>
+    <p>这一课练习 00–04。可以先播放粉红或米黄样片。实物用同色双面纸，选择和纸色不同的背景，让镜头正对纸面。拿住边，尽量露出四个尖。</p>
+    <h3>让镜头看见折起和打开的过程</h3>
+    <p>把有圆点的角送到星星。折好后保持一会儿，看到打开提示再只掀回上面一层。第二次对折要换另一对角。动作进行中或方向不清时，指引会暂时隐藏。</p>
+    <h3>暂时跟丢了怎么办？</h3>
+    <p>先露出纸边。若方向仍不对，点“重新定位”，展开纸摆成菱形后重新取色。第二次对折前，先让第一条折痕竖着摆。</p>
+    <h3>老师可以帮忙</h3>
+    <p>“教师确认”只确认当前一步。“上一步”撤回最近一次确认。“从头开始”重做整组。即使纸形相符，仍请老师检查折痕是否压实、两条线是否交叉。</p>
+    <h3>实测后怎样记录</h3>
+    <p>在“逐步核对”选择记录，填写轮次、纸色和测试场景。按每次实际操作填写结果，包括已撤销的尝试。程序判断和教师确认单独保留。刷新或关闭页面前导出本轮 JSON 或汇总 CSV。</p>
+    <p>本机语音需要已安装的中文语音。只在本机处理画面，导出不含影像或声音。</p>
   </div>
   <div id="cutHelp" hidden>
   <h3>先看样片</h3>
@@ -2067,6 +2262,7 @@ dialog p{color:#425455}
     return true;
   }
   $('speak').onchange=()=>{
+    if($('craneMode').getAttribute('aria-pressed')==='true')return;
     if(!$('speak').checked){speechOff();return;}
     if(!say('跟着箭头折一折。')){
       $('speak').checked=false;
@@ -2205,6 +2401,17 @@ dialog p{color:#425455}
   function geometry(tr,result){
     const {rect,region,base,stable}=tr;
     const corners=result.corners?.map(point)??null;
+    if(tr.kind==='crane'){
+      const votes=tr.samples,first=votes[0];
+      return {
+        step:tr.step,shape:result.shape??null,retained:result.retained??null,
+        estimated:!!result.estimated,ambiguous:!!result.ambiguous,
+        motionFrames:tr.motion?.count??0,visiblePx:region?.area??0,
+        evidence:first?{hits:votes.length,frames:votes.length,spanMs:Math.round(votes.at(-1).time-first.time)}:null,
+        outline:result.outline?.map(point)??null,corners,
+        crease:corners&&tr.axis?tr.axis.map(i=>corners[i]):null
+      };
+    }
     const crease=corners?FoldVision.template(tr.kind,base.w,base.h).crease
       .map(uv=>point(PaperVision.project(result.corners,...uv))):null;
     return {
@@ -2258,10 +2465,18 @@ dialog p{color:#425455}
       c.fillStyle='#183d35';c.fillText(String(i+1),x,y);
     });
     $('debugState').textContent=label({state:result.state||result.reason,reason:result.detail||result.reason});
-    $('debugNumbers').textContent=[
+    const shapeNames={square:'方纸',triangle:'三角',partial:'过渡',unknown:'待定'};
+    const summary=tr.kind==='crane'?[
+      '步骤 0'+g.step+' · '+(shapeNames[g.shape]||'取色')+' · 可见色块 '+g.visiblePx+' px²',
+      '保留角 '+('TRBL'[g.retained]||'—')+' · 过渡 '+g.motionFrames+' 帧'+(g.ambiguous?' · 方向待定':''),
+      result.state?result.reason:'等待纸面定位'
+    ]:[
       '角度 '+(g.angleDeg??'—')+'° · 宽高比 '+(g.aspect??'—'),
       '初始矩形 '+(g.initialPx??'—')+' · 可见色块 '+g.visiblePx+' px²',
       '预计整纸 '+(g.projectedPx??'—')+' px² · 疑似遮挡 '+(g.occlusionPercent??'—')+'%',
+    ];
+    $('debugNumbers').textContent=[
+      ...summary,
       g.evidence?'本轮核对 '+g.evidence.hits+'/'+g.evidence.frames+' 帧 · '+g.evidence.spanMs+' ms':'等待可核对的轮廓',
       '视频 '+(measured.videoFps??'—')+' · 识别 '+(measured.updatesPerSecond??'—')+' 帧/秒',
       '本帧 '+(measured.lastMs??'—')+' · P95 '+(measured.p95AlgorithmMs??'—')+' ms · 定位中断 '+stats.breaks+' 次'
@@ -2269,6 +2484,989 @@ dialog p{color:#425455}
     $('debugEvents').textContent=stats.events.slice(-4).map(e=>(e.ms/1000).toFixed(1)+' s  '+label(e)).join('\n');
   }
   window.FoldDebug={due,clear,geometry,render};
+})();
+
+</script>
+<script>
+// Single-colour square and diagonal folds. No lesson state or rendering here.
+(function (root) {
+  'use strict';
+  const FoldMask=typeof module!=='undefined' && module.exports
+    ? require('./fold-mask.js').FoldMask : root.FoldMask;
+
+  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const midpoint=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  const rotate=(p,i)=>p.slice(i).concat(p.slice(0,i));
+  function area(p){
+    let sum=0;
+    for(let i=1;i<p.length-1;i++)sum+=cross(p[0],p[i],p[i+1]);
+    return sum/2;
+  }
+
+  // Check the real mask along a hull edge. Sample across the boundary, fit
+  // the normal offset as a function of distance along the edge. An inferred
+  // line through a gap is not evidence that the paper was folded there.
+  function fitEdge(mask,a,b,size){
+    const {w,h,support}=mask;
+    const len=distance(a,b),ux=(b[0]-a[0])/len,uy=(b[1]-a[1])/len;
+    const radius=Math.max(3,Math.round(size*.043));
+    let n=0,sx=0,sy=0,sxx=0,sxy=0,syy=0;
+    for(let k=0;k<17;k++){
+      const d=len*(k-8)/20;
+      const x=(a[0]+b[0])/2+d*ux,y=(a[1]+b[1])/2+d*uy;
+      let seen=false,hit=0;
+      for(let j=-radius;j<=radius;j++){
+        const col=Math.floor(x-j*uy),row=Math.floor(y+j*ux);
+        if(col<0||row<0||col>=w||row>=h)continue;
+        if(!support[row*w+col]){seen=true;hit=0;continue;}
+        if(!seen||++hit<2)continue;
+        const offset=j-1.5;
+        n++;sx+=d;sy+=offset;sxx+=d*d;sxy+=d*offset;syy+=offset*offset;
+        break;
+      }
+    }
+    if(n<14)return null;
+    const slope=(n*sxy-sx*sy)/(n*sxx-sx*sx);
+    const shift=(sy-slope*sx)/n;
+    if(Math.abs(slope)>.12||(syy-slope*sxy-shift*sy)/n>Math.max(1.5,size*size*.00016))return null;
+    return {x:(a[0]+b[0])/2-uy*shift,y:(a[1]+b[1])/2+ux*shift,
+      dx:ux-uy*slope,dy:uy+ux*slope};
+  }
+  function vertices(mask,region){
+    const {poly}=region,size=Math.sqrt(region.area);
+    // The 11 px opening on pale paper can truncate even a clean corner.
+    // Recover it from two long, independently measured adjacent sides.
+    const lines=[];
+    for(let i=0;i<poly.length;i++){
+      const a=poly[i],b=poly[(i+1)%poly.length];
+      if(distance(a,b)<Math.max(mask.pale?14:6,size*.23))continue;
+      const line=fitEdge(mask,a,b,size);
+      if(!line)return null;
+      lines.push(line);
+    }
+    if(lines.length<3||lines.length>4)return null;
+    const p=[];
+    for(let i=0;i<lines.length;i++){
+      const a=lines[(i+lines.length-1)%lines.length],b=lines[i];
+      const den=a.dx*b.dy-a.dy*b.dx;
+      if(den<.09)return null;
+      const d=((b.x-a.x)*b.dy-(b.y-a.y)*b.dx)/den;
+      p.push([a.x+d*a.dx,a.y+d*a.dy]);
+    }
+    const fill=region.area/area(p);
+    if(fill<.965-(mask.pale?Math.min(.05,185/region.area):0)||fill>1.04)return null;
+    return p;
+  }
+
+  // For a diamond, a partial fold is a kite: three corners on the fixed
+  // triangle and a fourth tip sweeping towards its hypotenuse. Keep the
+  // virtual opposite corner separate from the *observed* moving point.
+  function classify(p){
+    if(p.length===4){
+      const lengths=p.map((v,i)=>distance(v,p[(i+1)%4]));
+      const d1=distance(p[0],p[2]),d2=distance(p[1],p[3]);
+      if(Math.min(...lengths)>.865*Math.max(...lengths)&&
+          Math.abs(Math.log(d1/d2))<.145&&
+          distance(midpoint(p[0],p[2]),midpoint(p[1],p[3]))<.066*(d1+d2)/2)
+        return {shape:'square',corners:p,retained:null,moving:null};
+    }
+    for(let i=0;i<p.length;i++){
+      const [a,f,c,m]=rotate(p,i);
+      const x=c[0]-a[0],y=c[1]-a[1],d2=x*x+y*y;
+      const height=2*cross(a,f,c)/d2;
+      const offset=v=>2*((v[0]-a[0])*x+(v[1]-a[1])*y)/d2-1;
+      if(Math.abs(height-1)>.15||Math.abs(offset(f))>.15)continue;
+      if(m){
+        const extent=2*cross(a,c,m)/d2;
+        if(extent<=0||extent>.96||Math.abs(offset(m))>.19)continue;
+      }
+      const opposite=[a[0]+c[0]-f[0],a[1]+c[1]-f[1]];
+      return {shape:m?'partial':'triangle',corners:[a,f,c,opposite],retained:1,moving:m||null};
+    }
+    return null;
+  }
+  function pose(p){
+    const h=p[1][0]-p[3][0]+p[2][1]-p[0][1];
+    const v=p[1][1]-p[3][1]-p[2][0]+p[0][0];
+    return {center:midpoint(midpoint(p[0],p[2]),midpoint(p[1],p[3])),
+      theta:Math.atan2(v,h),size:Math.sqrt(area(p))};
+  }
+  // Resolve a cyclic assignment once per observation. The top of the screen
+  // is meaningful at setup only. A triangle's right angle is the retained
+  // physical tip, which may be any of the four, even on a wrong-axis fold.
+  function orient(fit,prior){
+    const p=fit.corners;
+    let i=0;
+    if(prior){
+      const delta=turn(pose(p).theta-prior.theta);
+      i=(4-Math.round(delta/(Math.PI/2)))%4;
+    }else{
+      for(let j=1;j<4;j++)if(p[j][1]<p[i][1])i=j;
+    }
+    fit.corners=rotate(p,i);
+    if(fit.retained!==null)fit.retained=(fit.retained+4-i)%4;
+    return pose(fit.corners);
+  }
+
+  function perimeter(rgba,mask,corners){
+    const {w,h}=mask,swatches=[];
+    for(let i=0;i<4;i++){
+      const a=corners[i],b=corners[(i+1)%4];
+      const dx=b[0]-a[0],dy=b[1]-a[1];
+      for(let k=1;k<=6;k++){
+        const x=Math.floor(a[0]+k*dx/7+.075*dy),y=Math.floor(a[1]+k*dy/7-.075*dx);
+        if(x<0||x>=w||y<0||y>=h||mask.support[y*w+x])continue;
+        const j=4*(y*w+x);
+        swatches.push([rgba[j],rgba[j+1],rgba[j+2]]);
+      }
+    }
+    return swatches;
+  }
+  // The hull alone swallows holes in the centre of a sheet. Reuse the
+  // square check, but sample the fixed triangle in barycentric coordinates.
+  function clearInterior(mask,{corners:p,retained:i}){
+    if(i===null)return mask.clearMiddle(p);
+    const a=p[(i+3)%4],b=p[(i+1)%4],f=p[i];
+    let missing=0;
+    for(let u=3;u<=10;u++)for(let v=3;v<=13-u;v++){
+      const x=Math.floor((a[0]*u+b[0]*v+f[0]*(16-u-v))/16);
+      const y=Math.floor((a[1]*u+b[1]*v+f[1]*(16-u-v))/16);
+      if(!mask.support[y*mask.w+x]&&++missing>2)return false;
+    }
+    return true;
+  }
+
+  // Masking half the sheet with a palm can create a *perfect* triangle.
+  // Probe both sides of the fold and the newly exposed triangular region.
+  function exposed(rgba,mask,fit,swatches){
+    const {corners:p,retained:i,moving}=fit;
+    const a=p[(i+3)%4],b=p[(i+1)%4],q=p[(i+2)%4],f=p[i];
+    let foreign=0,seen=0,missing=0,extra=0;
+    for(let k=1;k<=11;k++){
+      const x=a[0]+k*(b[0]-a[0])/12,y=a[1]+k*(b[1]-a[1])/12;
+      const col=Math.floor(x+.05*(f[0]-x)),row=Math.floor(y+.05*(f[1]-y));
+      if(!mask.support[row*mask.w+col])missing++;
+      // During a fold, check only the strip between the retreating
+      // boundary and the predicted unfolded edge, not the moving flap.
+      const s=1-Math.abs(k-6)/6;
+      const endX=x+s*(q[0]-(a[0]+b[0])/2),endY=y+s*(q[1]-(a[1]+b[1])/2);
+      const startX=moving?x+s*(moving[0]-(a[0]+b[0])/2):x;
+      const startY=moving?y+s*(moving[1]-(a[1]+b[1])/2):y;
+      for(const t of [.12,.28,.50,.72]){
+        const u=Math.floor(startX+t*(endX-startX)),v=Math.floor(startY+t*(endY-startY));
+        if(u<0||v<0||u>=mask.w||v>=mask.h)continue;
+        const index=v*mask.w+u,j=4*index;
+        seen++;
+        if(!moving&&mask.support[index])extra++;
+        if(!swatches.some(s=>{
+          const r=rgba[j]-s[0],g=rgba[j+1]-s[1],b=rgba[j+2]-s[2];
+          const hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+          return hi-lo<36&&hi<65&&lo>-65;
+        }))foreign++;
+      }
+    }
+    return seen>=24&&missing<=2&&extra<=2&&swatches.length>=8&&foreign<=seen*.32;
+  }
+
+  class SquareVision {
+    constructor(){
+      this.mask=new FoldMask();
+      this.reset();
+    }
+    get color(){return this.mask.color;}
+    reset(){
+      this.mask.reset();
+      this.region=null;this.last=null;
+      this.ambiguous=false;this.swatches=[];
+    }
+    pick(rgba,w,h,x,y){
+      this.reset();
+      if(!this.mask.pick(rgba,w,h,x,y))return false;
+      const result=this.update(rgba,w,h,null);
+      if(result.shape==='square')return true;
+      this.reset();
+      this.mask.failure=result.reason;
+      return false;
+    }
+    update(rgba,w,h,now,preview=false){
+      const {mask,last}=this;
+      const gap=now===null||last?.time==null?0:now-last.time;
+      if(gap<0||gap>400)this.ambiguous=true;
+      const region=this.region=mask.find(rgba,w,h,preview);
+      const unknown=reason=>({shape:'unknown',reason,corners:null,retained:null,
+        outline:region?.poly||null,estimated:false,ambiguous:this.ambiguous,
+        area:region?.area||0,fraction:null,progress:null,moving:null});
+      if(!this.color)return unknown('pick');
+      if(!region){
+        // A completely invisible sheet could come back a quarter-turn away.
+        // A small notch or a fragmented mask still allows a brief recovery.
+        if(last&&mask.support){
+          let visible=0;
+          for(const value of mask.support)if(value&&++visible>mask.initialArea*.02)break;
+          if(visible<=mask.initialArea*.02)this.ambiguous=true;
+        }
+        return unknown('lost');
+      }
+      if(this.ambiguous)return unknown('orientation');
+      if(region.clipped)return unknown('edges');
+      if(region.area<.018*w*h)return unknown('small');
+      const points=vertices(mask,region);
+      if(!points)return unknown('occluded');
+      const fit=classify(points);
+      if(!fit||!last&&fit.shape!=='square')return unknown('flat');
+      const next=orient(fit,last),{corners:p,shape}=fit;
+      if(!last){
+        if(next.size<.26*h)return unknown('small');
+        if(Math.min(p[1][1],p[3][1])-p[0][1]<next.size*.18)return unknown('diamond');
+      }else if(Math.abs(turn(next.theta-last.theta))>.53||
+          distance(next.center,last.center)>last.size*.65||
+          Math.abs(Math.log(next.size/last.size))>.38){
+        this.ambiguous=true;
+        return unknown('orientation');
+      }
+      if(!clearInterior(mask,fit))return unknown('occluded');
+      if(shape!=='square'&&!exposed(rgba,mask,fit,this.swatches))return unknown('occluded');
+      if(!last)this.swatches=perimeter(rgba,mask,p);
+      this.last={...next,time:now};
+      const fraction=region.area/(next.size*next.size);
+      const estimated=shape==='partial';
+      return {...fit,reason:estimated?'transition':shape,estimated,ambiguous:false,
+        outline:region.poly,area:region.area,fraction,progress:Math.min(1,Math.max(0,2*(1-fraction)))};
+    }
+  }
+
+  if(typeof module!=='undefined'&&module.exports)module.exports={SquareVision};
+  else root.CraneVision={SquareVision};
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
+<script>
+// 00–04. Only observed shapes and motion can advance the lesson automatically.
+// The renderer and the demo clock never supply a target or a step number here.
+(function(root){
+  'use strict';
+  const {SquareVision}=typeof module==='object'?require('./crane-vision.js'):root.CraneVision;
+  // Corner identity is assigned once at calibration: T R B L in clockwise order.
+  const lesson=[
+    {from:null,to:'square',axis:null},
+    {from:'square',to:'triangle',axis:[0,2],retained:1},
+    {from:'triangle',to:'square',axis:[0,2],retained:1},
+    {from:'square',to:'triangle',axis:[3,1],retained:2},
+    {from:'triangle',to:'square',axis:[3,1],retained:2}
+  ];
+  const fits=(v,shape,step)=>v.shape===shape&&(shape!=='triangle'||v.retained===step.retained);
+  function closePose(a,b){
+    const size=Math.hypot(a[2][0]-a[0][0],a[2][1]-a[0][1]);
+    return b.every(([x,y],i)=>Math.hypot(x-a[i][0],y-a[i][1])<size*.12);
+  }
+  class CraneTracker {
+    constructor(){
+      this.kind='crane';
+      this.vision=new SquareVision();
+      this.restart();
+    }
+    get color(){return this.vision.color;}
+    get mask(){return this.vision.mask;}
+    get region(){return this.vision.region;}
+    get step(){return Math.min(this.history.length,lesson.length-1);}
+    get complete(){return this.history.length===lesson.length;}
+    get axis(){return lesson[this.step].axis;}
+    restart(){
+      this.history=[];
+      this.events=[];
+      this.eventCount=0;
+      this.start=null;
+      this.reset();
+    }
+    // A new observation cannot inherit a previous attempt's motion or votes.
+    reset(){
+      this.vision.reset();
+      this.last=null;
+      this.lastResult=null;
+      this.interrupt();
+    }
+    interrupt(){
+      this.samples=[];
+      this.missingSince=null;
+      this.origin=false;
+      this.motion=null;
+    }
+    log(action,source,step=this.step){
+      const entry={action,step,source,ms:Math.round((this.last??0)-(this.start??0))};
+      this.events.push(entry);
+      if(this.events.length>500)this.events.shift();
+      this.eventCount++;
+      return entry;
+    }
+    orient(){
+      if(this.history.length)this.log('orient','user');
+      // Reacquire a *flat* sheet. A triangle cannot establish a new T by itself.
+      // For the second pair the teacher aligns the first crease vertically.
+      this.history.length=this.step>=3?3:this.step>=1?1:0;
+      this.reset();
+    }
+    pick(rgba,w,h,x,y){
+      if(this.color)this.orient();
+      return this.vision.pick(rgba,w,h,x,y);
+    }
+    back(){
+      if(!this.history.length)return false;
+      this.history.pop();
+      this.log('back','user');
+      this.interrupt();
+      return true;
+    }
+    confirm(){
+      if(!this.color||this.complete)return false;
+      this.advance('teacher',null);
+      return true;
+    }
+    advance(source,v){
+      const event=this.log('pass',source);
+      if(v){
+        event.shape=v.shape;
+        event.retained=v.retained??null;
+        event.frames=this.samples.length;
+        event.spanMs=Math.round(this.last-this.samples[0].time);
+        event.motionFrames=this.motion?.count??0;
+        if(this.motion?.contact!=null)event.pressMs=Math.round(this.last-this.motion.contact);
+      }
+      this.history.push(event);
+      this.interrupt();
+      // A teacher can confirm an invisible result, but it cannot seed tracking.
+      this.origin=!!v&&!this.complete;
+    }
+    // Distinct samples of a *moving* flap on the expected side. A jump directly
+    // between a square and a triangle, however stable, is insufficient.
+    observeMotion(v,step,now){
+      if(!this.origin||v.retained!==step.retained||!Number.isFinite(v.progress)){
+        this.motion=null;
+        return;
+      }
+      const p=step.to==='triangle'?v.progress:1-v.progress;
+      const m=this.motion;
+      if(!m||p<m.peak-.17||now-m.time>400){
+        this.motion={start:p,peak:p,first:now,time:now,count:1,seen:false};
+        return;
+      }
+      m.time=now;
+      m.contact=null;
+      m.count++;
+      m.peak=Math.max(p,m.peak);
+      if(m.count>=2&&now-m.first>=30&&m.peak-m.start>=.12)m.seen=true;
+    }
+    settle(v,now,key){
+      const prev=this.samples.at(-1);
+      if(prev&&(prev.key!==key||now-prev.time>180||!closePose(prev.corners,v.corners)))this.samples=[];
+      this.samples.push({time:now,corners:v.corners,key});
+      while(now-this.samples[0].time>880)this.samples.shift();
+      // The flap can look triangular as early as the hinge crossing. Allow
+      // time to press it down, independently of the fresh, continuous votes
+      // required after any broken contour or capture jitter.
+      let press=1;
+      if(key==='end'&&v.shape==='triangle'){
+        this.motion.contact??=now;
+        press=(now-this.motion.contact)/1050;
+      }
+      return Math.min(1,press,this.samples.length/7,(now-this.samples[0].time)/670);
+    }
+    // Re-evaluate controls immediately, never count an extra frame on click.
+    current(){
+      if(!this.lastResult)return null;
+      return this.describe(this.lastResult,this.last,false);
+    }
+    update(rgba,w,h,now,preview=false){
+      if(this.last!==null&&now<=this.last)return this.current();
+      this.start??=now;
+      if(this.last!==null&&now-this.last>400)this.interrupt();
+      this.last=now;
+      const v=this.vision.update(rgba,w,h,now,preview);
+      this.lastResult=v;
+      return this.describe(v,now,true);
+    }
+    describe(v,now,count){
+      const step=lesson[this.step];
+      const stable=!v.ambiguous&&!v.estimated&&!!v.corners&&(v.shape==='triangle'||v.shape==='square');
+      if(count&&(stable||v.shape==='partial'))this.missingSince=null;
+      const result=(state,reason,guide=false,progress=0)=>({
+        ...v,ok:stable,detail:v.reason,state,reason,guide,progress,motion:v.progress??null
+      });
+      if(this.complete)return result('matched','两次对角折和展开都完成啦！',false,1);
+      if(v.ambiguous){
+        if(count)this.interrupt();
+        return result('uncertain','方向不清楚了，先展开，再点“重新定位”。');
+      }
+      if(!stable){
+        if(count)this.samples=[];
+        if(v.shape==='partial'&&v.reason==='transition'){
+          if(count)this.observeMotion(v,step,now);
+          return result('folding',v.retained===step.retained?'慢慢来，让我看看纸边。':'先把纸放平，让我看看。');
+        }
+        // A transient broken contour resets the end pose window. Expire the
+        // observed motion on sustained loss. Time the run of invalid contours
+        // independently of capture jitter and the earlier moving flap.
+        if(count){
+          this.missingSince??=now;
+          if(!v.area||v.reason==='edges'||now-this.missingSince>110)this.interrupt();
+        }
+        return result('uncertain','让我看看完整的纸，手指往边上挪一挪。');
+      }
+      if(this.step&&fits(v,step.from,step)){
+        if(count){
+          this.origin=true;
+          this.motion=null;
+          this.samples=[];
+        }
+        return result('ready','找到纸啦，跟着箭头慢慢来。',true);
+      }
+      if(!fits(v,step.to,step)){
+        if(count){
+          this.origin=false;
+          this.motion=null;
+        }
+        const p=count?this.settle(v,now,'wrong-'+v.retained):0;
+        if(p<1)return result('checking','等纸停一停，再看看。');
+        const otherAxis=step.axis?.includes(v.retained);
+        return result('mismatch',!this.step?'先把纸打开，摆成菱形。':
+          otherAxis?'先打开，换另外两个尖尖试一试。':'先打开，看看箭头从哪个尖尖出发。');
+      }
+      if(this.step&&(!this.origin||!this.motion?.seen)){
+        if(count)this.samples=[];
+        return result('uncertain',step.to==='triangle'?'没看清怎么折的，打开再试，或请老师确认。':
+          '没看清怎么打开的，沿刚才的折线合上再试，或请老师确认。');
+      }
+      const progress=count?this.settle(v,now,'end'):0;
+      if(progress<1)return result('checking',this.step?'轻轻压平，停一停。':'四个尖尖都看见啦，稳一稳。',false,progress);
+      this.advance('auto',v);
+      return this.complete?result('matched','两次对角折和展开都完成啦！',false,1):
+        result('ready','好啦，看看下一个箭头。',true);
+    }
+  }
+  if(typeof module==='object')module.exports={CraneTracker};
+  else root.CraneLesson={CraneTracker};
+})(typeof window==='object'?window:globalThis);
+
+</script>
+<script>
+// A camera substitute. No step IDs, geometry or timing cues go to the tracker.
+(() => {
+  'use strict';
+  const hold=2.8, move=1.8, duration=5*hold+4*move, radius=264;
+  let mat;
+  function desk(){
+    if(mat)return mat;
+    mat=document.createElement('canvas');
+    mat.width=1280;mat.height=720;
+    const c=mat.getContext('2d');
+    const light=c.createRadialGradient(410,145,10,570,260,850);
+    light.addColorStop(0,'#386367');light.addColorStop(1,'#1b343e');
+    c.fillStyle=light;c.fillRect(0,0,1280,720);
+    c.fillStyle='#ecffff24';
+    for(let y=8;y<720;y+=32)for(let x=16;x<1280;x+=32)c.fillRect(x,y,2,2);
+    return mat;
+  }
+  function fill(c,points,paint){
+    c.beginPath();
+    for(const p of points)c.lineTo(...p);
+    c.closePath();
+    c.fillStyle=paint;c.fill();
+  }
+  function phase(t,start){
+    const u=Math.min(1,Math.max(0,(t-start)/move));
+    return u*u*(3-2*u);
+  }
+  function draw(c,width,height,t,paper='pink'){
+    c.save();c.scale(width/1280,height/720);
+    c.drawImage(desk(),0,0);
+    c.translate(640+28*Math.sin(.62*t),360+12*Math.sin(.78*t));
+    c.rotate(.122*Math.sin(.51*t));
+    const zoom=1+.04*Math.sin(.82*t);
+    c.scale(zoom,zoom);
+    const T=[0,-radius],R=[radius,0],B=[0,radius],L=[-radius,0];
+    const cycle=hold+move;
+    const second=t>=cycle*2;
+    const local=second?t-cycle*2:t;
+    const angle=Math.PI*(phase(local,hold)-phase(local,cycle+hold));
+    const firstCrease=t>=cycle+hold,secondCrease=t>=cycle*3+hold;
+    // The folded half rotates about TB or LR. Its signed distance to the
+    // hinge is d*cos(angle) on the mat and d*sin(angle) above the mat.
+    const tip=-radius*Math.cos(angle),lift=radius*Math.sin(angle);
+    const a=second?L:T,b=second?R:B,fixed=second?B:R;
+    const corner=second?[0,tip]:[tip,0];
+    const flap=[a,corner,b];
+    // Paint the union first so the two antialiased halves leave no gap
+    // across the colour pick point when the sheet is completely flat.
+    const base=tip<0?[a,corner,b,fixed]:[a,b,fixed];
+    const cream=paper==='cream';
+    const face=c.createLinearGradient(-190,-195,175,205);
+    face.addColorStop(0,cream?'#faedc3':'#fbb2cd');
+    face.addColorStop(.5,cream?'#f4e4b6':'#f6a4c5');
+    face.addColorStop(1,cream?'#eddbab':'#e78eb3');
+    c.save();c.translate(5,9);fill(c,base,'#10191f30');c.restore();
+    fill(c,base,face);
+    if(lift>.5){
+      const shadow=second?[lift*.10,tip+lift*.16]:[tip+lift*.10,lift*.16];
+      fill(c,[a,shadow,b],'rgba(35,34,41,'+(.16*lift/radius)+')');
+    }
+    if(angle>0){
+      const shade=c.createLinearGradient(0,0,...(second?[0,tip||1]:[tip||1,0]));
+      shade.addColorStop(0,cream?'#e5d0a0':'#de85aa');
+      shade.addColorStop(1,cream?'#f8eabc':'#f9adca');
+      fill(c,flap,tip>0?shade:face);
+      if(lift>.5)fill(c,flap,'rgba(255,255,255,'+(.23*lift/radius)+')');
+    }
+    function crease(p,q){
+      c.beginPath();c.moveTo(...p);c.lineTo(...q);
+      c.lineWidth=2;c.strokeStyle='#7b51441c';c.stroke();
+      c.save();c.translate(1.5,1.5);c.strokeStyle='#ffffff45';c.stroke();c.restore();
+    }
+    if(firstCrease)crease([0,second?Math.min(tip,0):-radius],B);
+    if(secondCrease)crease(L,R);
+    c.restore();
+  }
+  window.CraneDemo={duration,draw};
+})();
+
+</script>
+<script>
+// The cue, teacher controls and drawing all use the same lesson snapshot.
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const steps=Array.from($('craneSteps').children);
+  const diamond='M48 5 91 48 48 91 5 48Z';
+  const vertical='M48 5V91',horizontal='M5 48H91';
+  // Geometry is indexed by physical T,R,B,L. On opening, only the upper
+  // triangle travels back; the retained corner stays in place underneath.
+  const cues=[
+    {title:'00 · 准备',say:'把方纸摆成小钻石。',shape:diamond},
+    {title:'01 · 第一次对角折',say:'让这两个尖尖碰一碰。',shape:'M48 5 91 48 48 91Z',
+      line:vertical,from:3,to:1,axis:[0,2]},
+    {title:'02 · 展开',say:'捏住上面一层，打开。',shape:diamond,
+      line:vertical,from:1,to:3,axis:[0,2],open:true},
+    {title:'03 · 第二次对角折',say:'换两个尖尖，碰一碰。',shape:'M5 48 91 48 48 91Z',
+      line:horizontal,from:0,to:2,axis:[3,1]},
+    {title:'04 · 展开',say:'打开，找找交叉点。',shape:diamond,
+      line:horizontal,from:2,to:0,axis:[3,1],open:true}
+  ];
+  const finish={title:'两次折叠已完成',say:'摸摸两条线在哪里碰头。',shape:diamond,line:vertical+horizontal};
+  const status={pick:'等待取色',invalid:'请重新取色',pending:'正在载入',delay:'画面停滞',
+    ready:'跟着箭头折',grip:'露出纸边',folding:'慢慢来',checking:'停一停',uncertain:'再看一看',
+    matched:'本课完成',mismatch:'试试另一边',stopped:'已关闭'};
+  const messages={pick:'展开方纸，尖角朝上，点击纸心取色。',pending:'正在等待画面…',
+    invalid:'请把方纸展开成菱形，露出四个尖，再点纸心。',delay:'画面停住了，等一等。'};
+  let active=false,lastView='',spoken='',currentSpeech='';
+  function speechOff(){
+    window.speechSynthesis?.cancel();
+    spoken='';currentSpeech='';
+  }
+  function speak(text){
+    const synth=window.speechSynthesis;
+    const voice=synth?.getVoices().find(v=>v.localService&&/^zh[-_]/i.test(v.lang));
+    if(!voice){
+      $('speak').checked=false;
+      $('message').textContent='没有可用的本机中文语音。可以跟着图形和箭头折。';
+      $('alert').hidden=false;
+      return;
+    }
+    synth.cancel();
+    const line=new SpeechSynthesisUtterance(text);
+    line.voice=voice;line.lang=voice.lang;line.rate=.91;
+    synth.speak(line);
+  }
+  $('speak').addEventListener('change',()=>{
+    if(!active)return;
+    if(!$('speak').checked){speechOff();return;}
+    speak(currentSpeech||$('craneInstruction').textContent);
+  });
+  function setActive(on){
+    if(active)speechOff();
+    active=on;lastView='';
+    document.body.classList.toggle('craneLesson',on);
+    for(const key of ['craneOptions','craneGuide','craneHelp'])$(key).hidden=!on;
+    $('craneCue').hidden=true;
+    $('scenario').hidden=on;
+  }
+  function show(tr,r,source){
+    if(!active)return;
+    const stopped=source==='stopped',step=tr.step,done=tr.complete;
+    const state=stopped?'stopped':r?.state||r?.reason||'pick';
+    const cue=done?finish:cues[step];
+    const progress=done?1:r?.progress||0;
+    $('craneProgress').value=progress;
+    const key=[state,step,done,source,r?.reason,r?.shape,r?.detail,tr.color,tr.history.at(-1)?.source].join('|');
+    if(key===lastView)return;
+    lastView=key;
+    $('craneOptions').dataset.step=String(step);
+    $('craneOptions').dataset.complete=String(done);
+    const busy=stopped||state==='pending';
+    const valid=!!tr.color&&!busy;
+    $('cranePrev').disabled=busy||!tr.history.length;
+    $('craneConfirm').disabled=!valid||done;
+    $('craneRestart').disabled=busy;
+    $('craneOrient').disabled=!valid;
+    $('overlay').style.cursor=valid?'default':'crosshair';
+    for(let i=0;i<steps.length;i++){
+      steps[i].classList.toggle('done',i<tr.history.length);
+      if(i===step&&!done)steps[i].setAttribute('aria-current','step');
+      else steps[i].removeAttribute('aria-current');
+      const via=tr.history[i]?.source;
+      steps[i].title=via==='teacher'?'老师已确认':via==='auto'?'已观察到纸形变化':'';
+    }
+    $('craneGoalLabel').textContent=cue.title;
+    if($('craneInstruction').textContent!==cue.say)$('craneInstruction').textContent=cue.say;
+    $('craneShape').setAttribute('d',cue.shape);
+    $('craneShape').setAttribute('fill',valid?'rgb('+tr.color.join(',')+')':'#f6c4d5');
+    $('craneAxis').setAttribute('d',cue.line||'');
+    $('craneGoal').setAttribute('aria-label',done?'两条对角线相交的示意图':
+      step===1?'右半边的三角形':step===3?'下半边的三角形':'展开的方纸');
+    const shape={square:'方纸',triangle:'三角形',partial:'折叠中'}[r?.shape];
+    const seen=tr.history.filter(h=>h.source==='teacher').length;
+    $('craneObservation').textContent=done?'5 步已确认 · 教师确认 '+seen+' 步':
+      !valid?'等待纸面':state==='checking'?'正在核对纸形…':
+        shape?'当前画面 · '+shape:'等待清晰画面';
+    $('lastVerdict').hidden=true;
+    $('craneCue').hidden=busy;
+    $('craneCue').textContent=done?'一起找找交叉点':cue.title;
+    if(stopped)return;
+    const ready=state==='ready';
+    const label=ready&&cue.open?'打开上层':status[state]||'等待纸面';
+    const message=messages[state]||r?.reason||'把纸朝向镜头。';
+    $('status').dataset.mode=state;
+    $('status').className=ready||state==='matched'?'ok':'';
+    $('status').textContent=label;
+    $('prompt').hidden=ready||done||state==='checking'||state==='folding';
+    $('prompt').textContent=message;
+    const tip=done?'请老师检查两条折痕是否在纸心相交。':ready?
+      cue.open?'捏住橙点处的上层，向星星打开，下面一层不动。':'把橙点送到星星，沿蓝色虚线压平。':
+      source==='demo'&&!step&&state==='checking'?'按播放键，看看两个尖尖怎样碰到一起。':message;
+    if($('tip').textContent!==tip)$('tip').textContent=tip;
+    if(busy||state==='delay'){speechOff();return;}
+    currentSpeech=state==='mismatch'||r?.ambiguous?message:cue.say;
+    const speechKey=[source,step,done,state==='mismatch'||r?.ambiguous?message:''].join('|');
+    if($('speak').checked&&speechKey!==spoken&&(ready||done||!step||state==='mismatch'||r?.ambiguous)){
+      spoken=speechKey;speak(currentSpeech);
+    }
+  }
+  function render(c,k,mapPoint,tr,r,outline,time){
+    if(!r||r.ambiguous||r.estimated||!r.ok)return;
+    c.save();
+    c.lineCap='round';c.lineJoin='round';
+    function path(points,close=false){
+      c.beginPath();for(const p of points)c.lineTo(...p);
+      if(close)c.closePath();
+    }
+    function stroke(color,width,dash=[]){
+      c.strokeStyle=color;c.lineWidth=width*k;c.setLineDash(dash.map(x=>x*k));c.stroke();
+    }
+    function dot(p,radius,fill,edge){
+      c.beginPath();c.arc(...p,k*radius,0,Math.PI*2);c.fillStyle=fill;c.fill();
+      stroke(edge,1.8);
+    }
+    // Outline the observed paper. In particular the fourth, reconstructed
+    // corner of a triangle is only an opening target, never a measured edge.
+    if(outline&&r.outline?.length){
+      path(r.outline.map(mapPoint),true);stroke('#092d2e77',3);stroke('#ffffffdb',1.5,[4,5]);
+    }
+    if(!r.guide||!r.corners||!tr.step||tr.complete){c.restore();return;}
+    const cue=cues[tr.step],points=r.corners.map(mapPoint);
+    const [a,b]=cue.axis.map(i=>points[i]),p=points[cue.from],q=points[cue.to];
+    const dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy);
+    if(len<45*k){c.restore();return;}
+    // Overlay the target half, including the space to open into. Its
+    // edges share the physical hinge, independent of camera rotation.
+    path([a,q,b],true);
+    c.fillStyle=cue.open?'#d6fff143':'#ffffff47';c.fill();
+    stroke('#eafff6',2.4,[7,6]);
+    path([a,b]);stroke('#ffffffdf',5);stroke('#205b9f',2.8,[7,6]);
+    for(const hinge of [a,b])dot(hinge,3.3,'#205b9f','#fff');
+    const mid=[(p[0]+q[0])/2+.21*dy,(p[1]+q[1])/2-.21*dx];
+    const at=t=>p.map((v,i)=>(1-t)**2*v+2*t*(1-t)*mid[i]+t*t*q[i]);
+    const end=1-Math.min(.27,18*k/len);
+    const tip=at(end),tail=at(end-.05);
+    const angle=Math.atan2(tip[1]-tail[1],tip[0]-tail[0]);
+    c.beginPath();c.moveTo(...p);
+    c.quadraticCurveTo(p[0]+end*(mid[0]-p[0]),p[1]+end*(mid[1]-p[1]),...tip);
+    for(const sign of [-1,1]){
+      c.moveTo(...tip);c.lineTo(tip[0]-11*k*Math.cos(angle+sign*.54),tip[1]-11*k*Math.sin(angle+sign*.54));
+    }
+    stroke('#fffffff0',6);stroke('#0d524c',3);
+    dot(at(.1+(end-.2)*(time%1.8)/1.8),4,'#fff','#0d524c');
+    dot(p,8,'#ed6326','#fff');
+    c.beginPath();
+    for(let i=0;i<10;i++){
+      const theta=i*Math.PI/5-Math.PI/2,rad=(i%2?6.4:14)*k;
+      c.lineTo(q[0]+rad*Math.cos(theta),q[1]+rad*Math.sin(theta));
+    }
+    c.closePath();c.fillStyle='#f97324';c.fill();stroke('#fff',2.4);
+    c.restore();
+  }
+  window.CraneUI={setActive,show,render,speechOff};
+})();
+
+</script>
+<script>
+// Independent observations for a single 00–04 exercise. The lesson never
+// reads this object. An operator rating must not change what the camera saw.
+(function(root){
+  'use strict';
+  const fields={
+    paper:['unknown','pink','cream','other'],
+    scenario:['normal','tracking','axis','reverse','partial','cover','loss','hover','fast','still','other'],
+    actual:['unrated','correct','incorrect','notDone','unsure'],
+    issue:['none','drift','hidden','occlusion','early','late','lost','other']
+  };
+  const labels={
+    steps:['00 摆好方纸','01 第一次对折','02 第一次打开','03 第二次对折','04 第二次打开'],
+    programs:{auto:'自动通过',mismatch:'提示调整',uncertain:'无法判断',waiting:'等待判断',unreached:'尚未到达'},
+    advances:{auto:'程序推进',teacher:'教师确认',none:'未推进'},
+    actual:{unrated:'待记录',correct:'正确完成',incorrect:'操作有误',notDone:'没有操作',unsure:'无法确认'},
+    issue:{none:'无',drift:'箭头偏移',hidden:'引导消失',occlusion:'手部遮挡',early:'过早推进',late:'反应慢',lost:'失去定位',other:'其他'},
+    comparisons:{match:'相符',falsePass:'误推进',miss:'漏识别',reject:'明确拒绝',pending:'待判定',unknown:'无法比较',unreached:'尚未到达'}
+  };
+  const comparisonKeys=Object.keys(labels.comparisons);
+  const when=ms=>Number.isFinite(ms)?Math.max(0,Math.round(ms)):0;
+
+  function compare(row,closed){
+    if(row.program==='unreached')return 'unreached';
+    if(row.actual==='unrated'||row.actual==='unsure')return 'unknown';
+    const correct=row.actual==='correct';
+    if(row.program==='auto')return correct?'match':'falsePass';
+    if(!correct&&row.program==='mismatch')return 'reject';
+    if(!closed&&row.active&&row.advance==='none')return 'pending';
+    return correct?'miss':'unknown';
+  }
+
+  function blank(step,attempt=1){
+    return {id:'s'+step+'a'+attempt,step,attempt,active:true,program:'unreached',advance:'none',
+      actual:'unrated',issue:'none',reason:'尚未进入',enteredMs:null,decisionMs:null,
+      endedMs:null,withdrawnBy:null,uncertainSeen:false,mismatchSeen:false};
+  }
+
+  class Trial {
+    constructor({input,browser,round,paper,scenario}={}){
+      this.id=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+      this.startedAt=new Date().toISOString();
+      this.input=['camera','file','demo'].includes(input)?input:'demo';
+      this.browser=['Chrome','Edge'].includes(browser)?browser:'Other';
+      this.round=1;this.paper='unknown';this.scenario='normal';
+      this.meta('round',round);this.meta('paper',paper);this.meta('scenario',scenario);
+      this.rows=Array.from({length:5},(_,i)=>blank(i));
+      this.current=0;
+      this.finished=false;
+      this.enter(0);
+    }
+    meta(field,value){
+      if(field==='round'){
+        const n=Number(value);
+        if(!Number.isInteger(n)||n<1||n>99)return false;
+        this.round=n;
+      }else{
+        if(!['paper','scenario'].includes(field)||!fields[field].includes(value))return false;
+        this[field]=value;
+      }
+      return true;
+    }
+    rate(rowId,field,value){
+      if(!['actual','issue'].includes(field)||!fields[field].includes(value))return false;
+      const row=this.rows.find(r=>r.id===rowId);
+      if(!row)return false;
+      row[field]=value;
+      return true;
+    }
+    enter(ms){
+      if(this.current<5)Object.assign(this.rows[this.current],{
+        program:'waiting',reason:'等待动作或核对',enteredMs:when(ms)
+      });
+    }
+    observe(step,result,ms){
+      if(this.finished||step!==this.current||step>=5)return false;
+      const row=this.rows[step];
+      const state=result.state;
+      // A sustained mismatch followed by a return to the starting shape is a
+      // retry. Keep the rejected attempt even if the next one succeeds.
+      if(row.program==='mismatch'){
+        if(state==='ready')return this.rewind(step,'retry',ms);
+        return false;
+      }
+      const program=state==='mismatch'?'mismatch':state==='uncertain'?'uncertain':'waiting';
+      const reason=program==='waiting'?'等待动作或核对':
+        (result.reason||(program==='mismatch'?'方向或纸形不符':'证据不足，暂缓判断'));
+      if(row.program===program&&row.reason===reason)return false;
+      row.program=program;
+      row.reason=reason;
+      row.decisionMs=program==='waiting'?null:when(ms);
+      if(program==='mismatch')row.mismatchSeen=true;
+      if(program==='uncertain')row.uncertainSeen=true;
+      return true;
+    }
+    pass(step,source,ms){
+      if(this.finished||step!==this.current||step>=5||!['auto','teacher'].includes(source))return false;
+      const row=this.rows[step];
+      if(source==='auto'){
+        row.program='auto';
+        row.reason=step===0?'已定位方纸':'已核对过程和纸形';
+        row.decisionMs=when(ms);
+      }
+      // A teacher advances the lesson without overwriting the program verdict.
+      row.advance=source;
+      row.endedMs=when(ms);
+      this.current++;
+      this.enter(ms);
+      return true;
+    }
+    rewind(step,action,ms){
+      if(this.finished||!Number.isInteger(step)||step<0||step>this.current||step>=5||
+          !['back','orient','retry'].includes(action))return false;
+      for(let i=step;i<5;i++){
+        const old=this.rows[i];
+        if(old.program==='unreached'&&old.actual==='unrated'&&old.issue==='none')continue;
+        old.active=false;
+        old.withdrawnBy=action;
+        old.endedMs??=when(ms);
+        this.rows.push(old);
+        this.rows[i]=blank(i,old.attempt+1);
+      }
+      this.current=step;
+      this.enter(ms);
+      return true;
+    }
+    finish(ms){
+      if(this.finished)return;
+      this.finished=true;
+      if(this.current<5&&Number.isFinite(ms))this.rows[this.current].endedMs=when(ms);
+    }
+    snapshot(ended=false){
+      const finished=this.finished||ended||this.current===5;
+      const summary=Object.fromEntries(comparisonKeys.map(k=>[k,0]));
+      const rows=this.rows.map(row=>{
+        const comparison=compare(row,finished);
+        if(row.active)summary[comparison]++;
+        return {...row,comparison};
+      });
+      return {version:'crane-trial-v1',id:this.id,startedAt:this.startedAt,
+        input:this.input,browser:this.browser,round:this.round,paper:this.paper,scenario:this.scenario,
+        finished,complete:this.current===5,rows,summary};
+    }
+  }
+
+  // Whitelist scalars. Never include camera objects, traces, filenames or
+  // arbitrary labels. The BOM lets Windows spreadsheet tools detect UTF-8.
+  function csv(trials){
+    const header=['trialId','round','browser','input','paper','scenario','startedAt','finished','complete',
+      'rowId','step','attempt','active','program','advance','actual','issue','comparison','reason',
+      'enteredMs','decisionMs','endedMs','withdrawnBy','uncertainSeen','mismatchSeen',
+      'mirrored','width','height','fps','p95AlgorithmMs','步骤名称','程序判断','进度来源','实际操作','问题','核对结果'];
+    const cell=value=>{
+      let s=String(value??'');
+      if(/^\s*[=+@-]/.test(s))s="'"+s;
+      return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+    };
+    const lines=[header.join(',')];
+    for(const t of trials)for(const r of t.rows){
+      lines.push([t.id,t.round,t.browser,t.input,t.paper,t.scenario,t.startedAt,t.finished,t.complete,
+        r.id,r.step,r.attempt,r.active,r.program,r.advance,r.actual,r.issue,r.comparison,r.reason,
+        r.enteredMs,r.decisionMs,r.endedMs,r.withdrawnBy,r.uncertainSeen,r.mismatchSeen,
+        t.mirrored,t.width,t.height,t.fps,t.p95AlgorithmMs,labels.steps[r.step],labels.programs[r.program],
+        labels.advances[r.advance],labels.actual[r.actual],labels.issue[r.issue],labels.comparisons[r.comparison]].map(cell).join(','));
+    }
+    return '\uFEFF'+lines.join('\r\n')+'\r\n';
+  }
+  const api={Trial,csv,labels};
+  if(typeof module==='object')module.exports=api;
+  else root.CraneTrial=api;
+})(typeof window==='object'?window:globalThis);
+
+</script>
+<script>
+// Review edits are annotations. The panel has no access to lesson controls.
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const panel=$('trialPanel'),list=$('trialRows'),picker=$('trialSelect'),round=$('trialRound');
+  const {steps,programs,advances,comparisons}=CraneTrial.labels;
+  const sources={demo:'合成样片',file:'本地视频',camera:'摄像头'};
+  const withdrawn={back:'已撤销',orient:'已重新定位',retry:'已重试'};
+  let handlers,choices=[],lastRound,selected,views=[];
+
+  function init(callbacks){
+    handlers=callbacks;
+    picker.onchange=()=>handlers.select(choices[picker.selectedIndex].id);
+    round.onchange=()=>{
+      if(round.validity.valid)handlers.meta('round',round.valueAsNumber);
+      else round.value=lastRound;
+    };
+    $('trialPaper').onchange=e=>handlers.meta('paper',e.target.value);
+    $('trialScenario').onchange=e=>handlers.meta('scenario',e.target.value);
+    $('trialJSON').onclick=()=>handlers.exportJSON();
+    $('trialCSV').onclick=()=>handlers.exportCSV();
+  }
+  function label(el,text){
+    if(el.textContent!==text)el.textContent=text;
+  }
+  function select(el,value){
+    if(el.value!==String(value))el.value=value;
+  }
+  function makeRow(row){
+    const tr=$('trialRow').content.firstElementChild.cloneNode(true);
+    const [name,program,advance]=tr.cells;
+    tr.dataset.row=row.id;
+    tr.dataset.step=row.step;
+    const fields=tr.querySelectorAll('select');
+    for(const el of fields){
+      const field=el.dataset.field;
+      el.setAttribute('aria-label',steps[row.step]+' 第 '+row.attempt+' 次 '+el.parentElement.dataset.title);
+      el.onchange=()=>handlers.rate(row.id,field,el.value);
+    }
+    name.firstElementChild.textContent=steps[row.step];
+    const verdict=tr.querySelector('.trialComparison');
+    return {
+      tr,id:row.id,
+      update(r){
+        const key=[r.active,r.withdrawnBy,r.program,r.reason,r.advance,r.actual,r.issue,r.comparison].join('|');
+        if(key===this.key)return;
+        this.key=key;
+        tr.dataset.active=String(r.active);
+        tr.dataset.comparison=r.comparison;
+        label(name.lastElementChild,'第 '+r.attempt+' 次'+(r.active?'':' · '+(withdrawn[r.withdrawnBy]||'已撤销')));
+        label(program.firstElementChild,programs[r.program]);
+        label(program.lastElementChild,['waiting','unreached'].includes(r.program)?'':r.reason);
+        label(advance,advances[r.advance]);
+        for(const el of fields)select(el,r[el.dataset.field]);
+        label(verdict,r.actual==='unrated'&&r.comparison==='unknown'?'待核对':comparisons[r.comparison]);
+      }
+    };
+  }
+  function show(model){
+    panel.hidden=!model;
+    if(!model)return;
+    const {trial,live}=model;
+    if(choices.length!==model.choices.length||model.choices.some((c,i)=>
+      c.id!==choices[i].id||c.label!==choices[i].label)){
+      choices=model.choices.map(({id,label})=>({id,label}));
+      picker.replaceChildren(...choices.map(c=>new Option(c.label,c.id)));
+    }
+    select(picker,trial.id);
+    lastRound=trial.round;
+    // A frame arriving between two keystrokes must not reset the number field.
+    if(selected!==trial.id||document.activeElement!==round)select(round,trial.round);
+    select($('trialPaper'),trial.paper);
+    select($('trialScenario'),trial.scenario);
+    label($('trialSource'),[sources[trial.input],trial.browser==='Other'?'其他浏览器':trial.browser,
+      live?'当前记录':'已结束'].join(' · '));
+    const rows=trial.rows;
+    label($('trialCount'),'已填 '+rows.filter(r=>r.actual!=='unrated').length+' / '+rows.length+' 条');
+    // Keep the same controls while the camera runs so open menus keep focus.
+    if(selected!==trial.id||views.length!==rows.length||rows.some((r,i)=>views[i].id!==r.id)){
+      selected=trial.id;
+      views=rows.map(makeRow);
+      list.replaceChildren(...views.map(v=>v.tr));
+    }
+    rows.forEach((row,i)=>views[i].update(row));
+  }
+  window.CraneReview={init,show};
 })();
 
 </script>
@@ -2306,12 +3504,16 @@ dialog p{color:#425455}
   const draw=over.getContext('2d');
   const small=document.createElement('canvas'),scan=small.getContext('2d',{willReadFrequently:true});
   const W=1280,H=720;
-  const foldUI=window.FoldUI;
+  const foldUI=window.FoldUI,craneUI=window.CraneUI;
   const debug=window.FoldDebug,history=[];
   let selectionError=null;
   let lastProbe=-Infinity,probe=null,streak=0;
-  let folding=true,method='lr',paper='pink',scenario='correct';
-  let tr=new FoldVision.FoldTracker(method);
+  let folding=true,crane=false,method='lr',paper='pink',scenario='correct';
+  function createTracker(){
+    if(crane)return new CraneLesson.CraneTracker();
+    return folding?new FoldVision.FoldTracker(method):new PaperTracker();
+  }
+  let tr=createTracker();
   const templates={corner:[[1,.38],[.62,0]],across:[[1,.5],[0,.5]],diagonal:[[1,1],[0,0]]};
   const scenarios={main:'边转边剪',spin:'转一圈',loss:'遮挡测试'};
   const clamp=(x,min,max)=>Math.min(max,Math.max(min,x));
@@ -2332,6 +3534,7 @@ dialog p{color:#425455}
     ctx.fillStyle='#1b2423';ctx.fillRect(0,0,W,H);
   }
   const mapPoint=p=>[box.x+box.w*p[0]/small.width,box.y+box.h*p[1]/small.height];
+  let selectedTrial=null;
   function resetStats(){
     foldUI.clearVerdict();
     stats={frames:0,shown:0,breaks:0,attempts:0,elapsed:0,intervals:0,previous:null,priorOK:false,
@@ -2339,7 +3542,16 @@ dialog p{color:#425455}
     stats.events=[];stats.samples=[];stats.reasons={};stats.eventCount=0;
     stats.probes={};
     stats.startTime=null;stats.lastSample=-Infinity;stats.camera=null;stats.folding=folding;
-    stats.fold={version:'phase2',kind:method,outcome:'search',framesByState:{},checks:[],checkCount:0,fraction:null,unknowns:0};
+    stats.fold={version:crane?'crane-00-04':'phase2',kind:crane?'crane':method,outcome:'search',framesByState:{},checks:[],checkCount:0,fraction:null,unknowns:0};
+    if(crane){
+      const browser=/Edg\//.test(navigator.userAgent)?'Edge':/Chrome\//.test(navigator.userAgent)?'Chrome':'Other';
+      const last=history.findLast(item=>item.trial)?.trial;
+      stats.trial=new CraneTrial.Trial({input:source,browser,
+        round:source==='camera'&&last?Math.min(99,last.round+1):1,
+        paper:source==='demo'?paper:'unknown'});
+      selectedTrial=stats.trial;
+    }else selectedTrial=null;
+    showReview();
     started=false;refreshStats();
   }
   function percentile(list,p){
@@ -2385,6 +3597,10 @@ dialog p{color:#425455}
       if(measured)$('quality').textContent='已测 '+m.processed+' 帧 · '+(f.checks.length?'最近一次核对'+(f.checks.at(-1).state==='matched'?'外形相符':'需要调整'):'等待纸张放平后核对');
       if(f.occlusionPercent!=null)$('quality').textContent='已测 '+m.processed+' 帧 · 预计整纸 '+f.projectedPx+' px² · 疑似遮挡约 '+Math.round(f.occlusionPercent)+'%';
     }
+    if(crane&&measured){
+      const done=tr.history.length;
+      $('quality').textContent='已测 '+m.processed+' 帧 · 已确认 '+done+'/5 步 · 教师确认 '+tr.history.filter(e=>e.source==='teacher').length+' 步';
+    }
     statsAt=performance.now();
   }
   function sawInput(){return stats.camera?.frames>0||stats.events.some(e=>e.state==='invalid')||stats.frames>0;}
@@ -2402,23 +3618,80 @@ dialog p{color:#425455}
         framesByReason:stats.reasons,autoPickByReason:stats.probes,samples:stats.samples};
       report.notes='fraction 是可见纸面相对估计整纸的面积比例。仅在可估算展开纸面时给出 occlusionPercent，阴影与分割误差也会使其增大。checks 是稳定状态变化，不代表试验次数或准确率。unknowns 为无法判断事件数。识别耗时不含相机与绘制。';
     }
+    if(crane){
+      report.test='纸上奇遇 · 千纸鹤 00–04';
+      if(source==='demo')report.input='合成片段 · '+(paper==='pink'?'粉红纸':'米黄纸')+' · 两次对角折与展开';
+      report.fold={...stats.fold,lesson:{step:tr.step,complete:tr.complete,history:tr.history.slice(),
+        events:tr.events.slice(),eventCount:tr.eventCount}};
+      report.trial=currentSnapshot();
+      report.notes='trial.rows 分列程序判断、推进来源和操作者记录。active=false 为撤销或重试前的尝试。lesson.history 只保留当前有效步骤。auto 核对可见变化，teacher 为教师确认。不能判断折痕是否压实。耗时不含取色、相机和绘制。';
+    }
     return report;
   }
   function archive(){
-    if(source!=='camera'||!stats.folding||!sawInput()||stats.archived)return;
+    if(source!=='camera'||!stats.folding||stats.archived||(!sawInput()&&!(stats.trial&&available)))return;
     stats.archived=true;
-    history.push(reportData());
+    if(stats.trial)stats.trial.finish(trialMs());
+    history.push({report:reportData(),trial:stats.trial});
     if(history.length>20)history.shift();
     $('history').hidden=false;
-    $('history').textContent='导出最近 '+history.length+' 轮已结束的相机测试（仅数值）';
+    $('history').textContent='导出最近 '+history.length+' 轮已结束的相机测试（JSON）';
   }
-  function download(report){
-    const href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
-    const a=document.createElement('a');a.href=href;a.download='paper-trace-'+source+'-'+Date.now()+'.json';a.click();
+  function download(report,format='json'){
+    const csv=format==='csv';
+    const href=URL.createObjectURL(new Blob([csv?report:JSON.stringify(report,null,2)],
+      {type:csv?'text/csv;charset=utf-8':'application/json'}));
+    const a=document.createElement('a');a.href=href;a.download='paper-trace-'+source+'-'+Date.now()+'.'+format;a.click();
     setTimeout(()=>URL.revokeObjectURL(href),2000);
   };
   $('save').onclick=()=>download(reportData());
-  $('history').onclick=()=>download(history);
+  // Geometry and diagnostics freeze on stop. The observer can still fill
+  // in or correct ratings. All three exports read the same trial object.
+  function archivedReport(item){
+    return item.trial?{...item.report,trial:item.trial.snapshot()}:item.report;
+  }
+  $('history').onclick=()=>download(history.map(archivedReport));
+  function trialMs(){
+    return tr.start==null?0:Math.max(0,Math.round(time*1000-tr.start));
+  }
+  function currentSnapshot(){
+    return stats.trial.snapshot(source!=='camera'&&total>0&&time>=total);
+  }
+  function archivedTrials(){
+    return history.filter(item=>item.trial&&item.trial!==stats.trial);
+  }
+  function showReview(){
+    if(!crane){CraneReview.show(null);return;}
+    const items=[stats.trial,...archivedTrials().reverse().map(item=>item.trial)];
+    const labels={demo:'样片',camera:'相机',file:'视频'};
+    const choices=items.map(t=>({id:t.id,label:(t===stats.trial?'当前':'已结束')+' · '+labels[t.input]+
+      ' · 第 '+t.round+' 轮 · '+new Date(t.startedAt).toTimeString().slice(0,8)}));
+    if(!items.includes(selectedTrial))selectedTrial=stats.trial;
+    const trial=selectedTrial===stats.trial?currentSnapshot():selectedTrial.snapshot();
+    CraneReview.show({trial,choices,live:selectedTrial===stats.trial&&!trial.finished});
+  }
+  CraneReview.init({
+    select(id){
+      selectedTrial=history.find(item=>item.trial?.id===id)?.trial||stats.trial;
+      showReview();
+    },
+    meta(field,value){selectedTrial.meta(field,value);showReview();},
+    rate(id,field,value){selectedTrial.rate(id,field,value);showReview();},
+    exportJSON(){
+      const selected=history.find(item=>item.trial===selectedTrial);
+      download(selected?archivedReport(selected):reportData());
+    },
+    exportCSV(){
+      const reports=archivedTrials().map(archivedReport);
+      reports.push(reportData());
+      const rows=reports.map(({trial,metrics,diagnostics})=>{
+        const camera=diagnostics.camera;
+        return {...trial,mirrored:camera?.mirrored,width:camera?.width,height:camera?.height,
+          fps:metrics.updatesPerSecond,p95AlgorithmMs:metrics.p95AlgorithmMs};
+      });
+      download(CraneTrial.csv(rows),'csv');
+    }
+  });
   function trace(state,reason){
     const s=stats;
     s.startTime??=time;
@@ -2426,7 +3699,7 @@ dialog p{color:#425455}
     const prev=s.events.at(-1);
     if(prev?.state!==state||prev?.reason!==reason){
       s.eventCount++;
-      s.events.push({ms,frame:s.frames,state,reason});
+      s.events.push({ms,frame:s.frames,state,reason,...(crane?{step:tr.step}:{})});
       if(s.events.length>500)s.events.shift();
     }
     if(result?.state && ms-s.lastSample>=200){
@@ -2483,6 +3756,7 @@ dialog p{color:#425455}
     loss:'纸张被完全遮住时应隐藏剪线。重新出现后，需要点选纸面并确认方向。'
   };
   function feedback(reason){
+    if(crane){craneUI.show(tr,result||{reason},source);return;}
     if(folding){foldUI.show(tr,result,reason,source);return;}
     const ok=!!result?.ok;
     if($('status').dataset.mode===(ok?'ok':reason))return;
@@ -2516,6 +3790,7 @@ dialog p{color:#425455}
     if(!result?.ok)return;
     const k=clamp(W/(over.clientWidth||800),.9,2.75);
     draw.lineCap='round';draw.lineJoin='round';
+    if(crane){craneUI.render(draw,k,mapPoint,tr,result,$('outline').checked,time);return;}
     if(folding){foldUI.render(draw,k,mapPoint,tr,result,$('outline').checked,time);return;}
     if($('outline').checked){
       const pts=result.corners.map(mapPoint);
@@ -2543,10 +3818,18 @@ dialog p{color:#425455}
     if(choosing)result={ok:false,reason:retryPick?'invalid':'pick',detail:selectionError};
     else if(tr.locked)result={ok:false,reason:'lost'};
     else{
+      const before=crane?tr.history.length:null;
       const start=performance.now();
       result=tr.update(rgba,small.width,small.height,time*1000,inspect);
       cost=performance.now()-start;
-      if(!result.ok&&!(folding?tr.base:tr.prev)){
+      if(crane&&before<5){
+        // update() returns the new cue on a pass. Attribute the evidence to
+        // the step that was being observed before the call, including 04.
+        const changed=tr.history.length>before?stats.trial.pass(before,'auto',trialMs()):
+          stats.trial.observe(before,result,trialMs());
+        if(changed&&selectedTrial===stats.trial)showReview();
+      }
+      if(!crane&&!result.ok&&!(folding?tr.base:tr.prev)){
         choosing=true;retryPick=true;result.detail=selectionError=result.reason;result.reason='invalid';
       }
     }
@@ -2556,7 +3839,11 @@ dialog p{color:#425455}
     if(choosing&&autoEnabled()){
       const help={edges:'四角都要入镜',small:'纸面稍靠近镜头',center:'对准白框',dark:'移到亮一些的地方',
         pale:'纸面太暗或颜色太浅',sparse:'露出更多纸面',flat:'展开纸张，朝向镜头',steady:'稳住一秒'};
-      $('prompt').textContent=(help[selectionError]||'展开纸张，对准白框停一秒')+' · 也可以点击纸面取色';
+      if(crane){
+        help.flat='请将方纸展开成菱形';
+        help.diamond='让一个尖尖朝上';
+      }
+      $('prompt').textContent=(help[selectionError]||(crane?'摆成菱形，对准白框停一秒':'展开纸张，对准白框停一秒'))+' · 也可以点击纸面取色';
     }
     if(inspect)debug.render(small,tr,result,stats,metrics());
   }
@@ -2574,7 +3861,7 @@ dialog p{color:#425455}
   function autoPick(){
     if(time-lastProbe<.18)return false;
     lastProbe=time;
-    const next=new FoldVision.FoldTracker(method),w=small.width,h=small.height;
+    const next=createTracker(),w=small.width,h=small.height;
     const ok=next.pick(rgba,w,h,w/2,h/2);
     const r=ok?next.update(rgba,w,h,time*1000):null;
     const m=next.region;
@@ -2608,12 +3895,14 @@ dialog p{color:#425455}
     swatch();
     if(choosing){
       if(folding){selectionError=tr.mask.failure;trace('invalid',selectionError);}
+      if(crane&&stats.trial.observe(tr.step,{state:'uncertain',reason:'取色或起形定位失败'},trialMs()))showReview();
       result={ok:false,reason:'invalid',detail:selectionError};feedback('invalid');overlay();refreshStats();return;
     }
     analyze(false);
     if(result.ok){
+      if(crane)notice();
       resetProbe();
-      if(folding){foldUI.preview(method,tr.base,tr.color);trace(result.state,result.reason);}
+      if(folding){if(!crane)foldUI.preview(method,tr.base,tr.color);trace(result.state,result.reason);}
       stats.attempts++;stats.previous=null;started=true;
       if(initial)stats.fromStart=true;
     }else if(folding)trace('invalid',selectionError);
@@ -2623,11 +3912,43 @@ dialog p{color:#425455}
     debug.clear();selectionError=null;
     choosing=true;retryPick=false;drag=null;tr.reset();swatch();result=null;overlay();feedback('pick');
     resetProbe();
-    if(folding){started=false;if(stats)stats.priorOK=false;foldUI.preview(method,null,null);}
+    if(folding){started=false;if(stats)stats.priorOK=false;if(!crane)foldUI.preview(method,null,null);}
   }
-  $('select').onclick=clearSelection;
+  function reorientLesson(){
+    tr.orient();
+    stats.trial.rewind(tr.step,'orient',trialMs());
+    showReview();
+  }
+  function orient(){
+    if(crane){
+      if(!available)return;
+      reorientLesson();
+      notice(tr.step>=3?'请把第一条折痕摆成上下方向，展开成菱形后重新取色。':'请先将纸展开成菱形，再点纸面取色。');
+    }
+    clearSelection();
+    if(crane)refreshStats();
+  }
+  $('select').onclick=orient;
+  $('craneOrient').onclick=orient;
+  function reviseLesson(action){
+    if(!crane||!available||!tr[action]())return;
+    if(action==='confirm')stats.trial.pass(tr.history.length-1,'teacher',trialMs());
+    else stats.trial.rewind(tr.step,'back',trialMs());
+    showReview();
+    result=tr.current();
+    feedback(result?.reason||'pick');overlay();refreshStats();
+  }
+  $('craneConfirm').onclick=()=>reviseLesson('confirm');
+  $('cranePrev').onclick=()=>reviseLesson('back');
+  $('craneRestart').onclick=()=>{
+    if(!crane||!available)return;
+    notice();
+    if(source!=='camera'){restart(playing);return;}
+    archive();tr.restart();resetStats();loaded();
+  };
   function paint(initial=false,count=true){
-    if(source==='demo'&&folding){truth=null;FoldDemo.draw(ctx,W,H,time,method,paper,scenario);}
+    if(source==='demo'&&crane){truth=null;CraneDemo.draw(ctx,W,H,time,paper);}
+    else if(source==='demo'&&folding){truth=null;FoldDemo.draw(ctx,W,H,time,method,paper,scenario);}
     else if(source==='demo')truth=PaperDemo.draw(ctx,W,H,time,scene);
     else{
       if(video.readyState<2||!video.videoWidth)return;
@@ -2691,6 +4012,7 @@ dialog p{color:#425455}
 
   // Source changes invalidate pending camera permissions and callbacks.
   function endInput(){
+    stopFileFrames();
     archive();
     epoch++;playing=false;available=false;rgba=null;needsSeek=false;lastFrame=-1;videoCount=-1;
     $('select').disabled=true;
@@ -2700,7 +4022,8 @@ dialog p{color:#425455}
     video.pause();video.srcObject=null;video.removeAttribute('src');video.load();
     if(url)URL.revokeObjectURL(url);
     url=null;
-    clearSelection();resetStats();notice();
+    if(crane)tr.restart();
+    clearSelection();notice();
     $('camera').disabled=false;
   }
   const fmt=t=>Math.floor(t/60).toString().padStart(2,'0')+':'+Math.floor(t%60).toString().padStart(2,'0');
@@ -2733,30 +4056,53 @@ dialog p{color:#425455}
     document.querySelectorAll('[data-scene]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.scene===scene)));
     syncTime();
   }
+  // For a lesson imported from disk, process each presented frame once.
+  // The decoder's cumulative frame counter can advance in bursts even while
+  // the video is presenting evenly. Its timing cannot prove a physical fold.
+  let fileFrame=null;
+  function stopFileFrames(){
+    if(fileFrame!==null)video.cancelVideoFrameCallback(fileFrame);
+    fileFrame=null;
+  }
+  function watchFileFrames(){
+    const current=epoch;
+    function presented(now,frame){
+      if(current!==epoch||!playing)return;
+      fileFrame=video.requestVideoFrameCallback(presented);
+      if(needsSeek||!available||document.hidden||frame.mediaTime<=time)return;
+      time=frame.mediaTime;
+      if(!Number.isFinite(video.duration))total=time+1;
+      paint();
+    }
+    fileFrame=video.requestVideoFrameCallback(presented);
+  }
   function pause(){
-    playing=false;
+    playing=false;stopFileFrames();
     if(source==='file')video.pause();
     stats.previous=null;buttons();refreshStats();
+    if(crane)showReview();
   }
   function resume(){
     if(source==='camera'||!available)return;
     if(time>=total-.01){restart(true);return;}
     if(source==='file')video.play().catch(()=>{if(source==='file'){pause();notice('无法播放此视频，请换用浏览器支持的格式。');}});
     playing=true;clock=performance.now()-time*1000;lastFrame=-1;buttons();
+    if(crane&&source==='file'&&video.requestVideoFrameCallback)watchFileFrames();
   }
   function demo(key,run=false){
-    endInput();source='demo';scene=key;total=folding?FoldDemo.duration:PaperDemo.duration;time=0;setSize(W,H);
-    choosePattern('corner');paint(true,false);buttons();
+    endInput();source='demo';scene=key;total=crane?CraneDemo.duration:folding?FoldDemo.duration:PaperDemo.duration;time=0;setSize(W,H);
+    resetStats();choosePattern('corner');paint(true,false);buttons();
     if(run)resume();
   }
   function restart(run){
     if(source==='demo'){
-      pause();resetStats();time=0;paint(true,false);buttons();if(run)resume();
+      pause();if(crane)tr.restart();time=0;resetStats();paint(true,false);buttons();if(run)resume();
     }else if(source==='file'){seekTo(0);}
   }
   function seekTo(t){
-    pause();time=t;resetStats();clearSelection();
+    pause();time=t;if(crane)tr.restart();resetStats();clearSelection();
     if(source==='file'){needsSeek=true;video.currentTime=t;feedback('pending');}
+    else if(crane)paint(true,false);
     else if(folding){
       time=0;paint(true,false);time=t;paint(false,false);
     }
@@ -2778,7 +4124,9 @@ dialog p{color:#425455}
     video.onresize=null;
     for(const track of stream.getTracks()){track.onended=null;track.stop();}
     stream=null;video.pause();video.srcObject=null;
-    source='stopped';tr.reset();resetProbe();scan.clearRect(0,0,small.width,small.height);
+    source='stopped';tr.reset();
+    if(crane){craneUI.speechOff();craneUI.show(tr,null,source);swatch();notice();showReview();}
+    resetProbe();scan.clearRect(0,0,small.width,small.height);
     ctx.fillStyle='#213b37';ctx.fillRect(0,0,W,H);overlay();
     $('select').disabled=true;$('status').className='';$('status').dataset.mode='stopped';
     $('status').textContent='已关闭';$('prompt').hidden=false;
@@ -2790,7 +4138,7 @@ dialog p{color:#425455}
   $('stop').onclick=stopCamera;
   document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>demo(b.dataset.scene,true));
   function pending(kind){
-    endInput();source=kind;time=0;total=0;
+    endInput();source=kind;time=0;total=0;resetStats();
     ctx.fillStyle='#243a36';ctx.fillRect(0,0,W,H);feedback('pending');buttons();
   }
   function fail(text){demo('main');notice(text);}
@@ -2801,7 +4149,9 @@ dialog p{color:#425455}
       stats.camera={width,height,frameRate,mirrored:folding&&$('mirror').checked,frames:0,seconds:0,videoFps:null};
       stats.firstVideo=null;
     }
-    setSize(video.videoWidth,video.videoHeight);clearSelection();
+    setSize(video.videoWidth,video.videoHeight);
+    if(crane&&tr.color)reorientLesson();
+    clearSelection();
     if(source==='file')total=Number.isFinite(video.duration)?video.duration:Math.max(time,1);
     paint(false,false);buttons();
   }
@@ -2809,7 +4159,12 @@ dialog p{color:#425455}
   const cameraSelect=$('cameraSelect');
   $('mirror').onchange=()=>{
     if(source!=='camera'||!folding||!available)return;
-    archive();resetStats();loaded();
+    archive();
+    if(crane){
+      tr.restart();
+      notice('镜像已切换，上一轮已结束。请展开方纸，从 00 重新取色。');
+    }
+    resetStats();loaded();
   };
   let cameras=[];
   async function listCameras(){
@@ -2866,7 +4221,7 @@ dialog p{color:#425455}
   };
   function tick(now){
     requestAnimationFrame(tick);
-    if(!playing||needsSeek||document.hidden||!available)return;
+    if(!playing||needsSeek||document.hidden||!available||fileFrame!==null)return;
     // The folding camera is already limited to 30 fps. Check its frame
     // counter every display tick so small scheduling shifts don't skip a frame.
     if(lastFrame!==-1&&now-lastFrame<31&&!(folding&&source==='camera'))return;
@@ -2878,7 +4233,8 @@ dialog p{color:#425455}
         if(source==='camera'&&now-waited>400&&result?.ok){
           // Cutting loses corner identity after a stall. Folding can resume
           // from its calibrated reference but must gather fresh evidence.
-          if(folding)tr.stable=null;
+          if(crane)tr.interrupt();
+          else if(folding)tr.stable=null;
           else tr.locked=true;
           result=null;feedback('delay');overlay();
         }
@@ -2907,25 +4263,29 @@ dialog p{color:#425455}
   $('full').onclick=async()=>{try{await $('stage').requestFullscreen();}catch{notice('当前浏览器不支持全屏。');}};
   $('exit').onclick=()=>document.exitFullscreen();
   document.onfullscreenchange=()=>{$('exit').hidden=!document.fullscreenElement;};
-  function switchMode(useFold){
+  function switchMode(useFold,useCrane=false){
     archive();
     foldUI.speechOff();
-    folding=useFold;
-    tr=folding?new FoldVision.FoldTracker(method):new PaperTracker();
-    $('foldMode').setAttribute('aria-pressed',String(folding));
+    folding=useFold;crane=useCrane;
+    craneUI.setActive(crane);
+    $('craneMode').setAttribute('aria-pressed',String(crane));
+    tr=createTracker();
+    $('foldMode').setAttribute('aria-pressed',String(folding&&!crane));
     $('cutMode').setAttribute('aria-pressed',String(!folding));
-    for(const id of ['foldOptions','foldGuide','speakRow','autoRow','foldHelp','foldDebug'])$(id).hidden=!folding;
+    for(const id of ['foldOptions','foldGuide','foldHelp'])$(id).hidden=!folding||crane;
+    for(const id of ['speakRow','autoRow','foldDebug'])$(id).hidden=!folding;
     for(const id of ['cutOptions','cutGuide','cutHelp'])$(id).hidden=folding;
-    $('title').textContent=folding?'长方形折纸实验':'剪线跟随实验';
-    $('subtitle').textContent=folding?'选一种折法，跟着箭头折，再把纸放平看看结果。':'转动一张普通彩纸，看看剪线能否跟住同一个角。';
-    $('settingsTitle').textContent=folding?'选择折法':'追踪设置';
-    $('guideTitle').textContent=folding?'怎样验证折纸':'怎样验证剪线跟随';
+    $('title').textContent=crane?'千纸鹤 · 对角折':folding?'长方形折纸实验':'剪线跟随实验';
+    $('subtitle').textContent=crane?'把方纸摆成菱形，跟着箭头折两次，每次都打开。':folding?'选一种折法，跟着箭头折，再把纸放平看看结果。':'转动一张普通彩纸，看看剪线能否跟住同一个角。';
+    $('settingsTitle').textContent=crane?'跟我折':folding?'选择折法':'追踪设置';
+    $('guideTitle').textContent=crane?'两条对角线':folding?'怎样验证折纸':'怎样验证剪线跟随';
     $('rateTitle').textContent=folding?'可见面积约占原纸':'显示剪线占比';
     $('lossTitle').textContent=folding?'无法判断':'定位中断';
     over.setAttribute('aria-label',folding?'折线、方向与纸面轮廓。点击展开的彩纸取色。':'剪线与纸张定位，取色时点击彩纸，定位后可拖动端点');
     demo('main');
   }
-  $('foldMode').onclick=()=>{if(!folding)switchMode(true);};
+  $('foldMode').onclick=()=>{if(!folding||crane)switchMode(true);};
+  $('craneMode').onclick=()=>{if(!crane)switchMode(true,true);};
   $('cutMode').onclick=()=>{if(folding)switchMode(false);};
   document.querySelectorAll('[data-fold]').forEach(btn=>btn.onclick=()=>{
     if(method===btn.dataset.fold)return;
